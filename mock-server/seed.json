@@ -1,0 +1,1271 @@
+{
+  "rfps": [
+    {
+      "id": "r_nc_seims_p2",
+      "jurisdiction": "North Carolina",
+      "state": "NC",
+      "level": "State",
+      "type": "EMS Full Replacement",
+      "status": "MONITORING",
+      "pipelineStage": "Lead",
+      "deadline": "2026-Q4",
+      "estimatedValue": 45000000,
+      "winProbability": 10,
+      "owner": "",
+      "description": "North Carolina State Board of Elections seeking complete replacement of Statewide Election Information Management System (SEIMS). Includes voter registration, candidate filing, campaign finance, and election night reporting.",
+      "source": "NC SBE",
+      "sourceUrl": "https://www.ncsbe.gov/rfp",
+      "rfpDirectUrl": null,
+      "riskScore": 82,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Phase 2 expected late 2026",
+      "nextSteps": "Monitor NC SBE for Phase 2 RFP release",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "north carolina election management",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_ia_vems",
+      "jurisdiction": "Iowa",
+      "state": "IA",
+      "level": "State",
+      "type": "VRS + EMS",
+      "status": "AWARDED",
+      "pipelineStage": "Awarded",
+      "deadline": "2022-09-29",
+      "estimatedValue": 18000000,
+      "winProbability": 100,
+      "owner": "",
+      "description": "Iowa Voting & Election Management Solution. Integrated voter registration and election management system.",
+      "source": "Iowa OCIO",
+      "sourceUrl": "https://ocio.iowa.gov/bid-opportunities-and-contracts/voting-and-election-management-solution",
+      "rfpDirectUrl": null,
+      "riskScore": 10,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Awarded — study for lessons learned",
+      "nextSteps": "Review winning proposal structure",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "iowa voter registration",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_ga_liberty",
+      "jurisdiction": "Georgia",
+      "state": "GA",
+      "level": "State",
+      "type": "Voting System Replacement",
+      "status": "MONITORING",
+      "pipelineStage": "Lead",
+      "deadline": "2028-Q1",
+      "estimatedValue": 150000000,
+      "winProbability": 10,
+      "owner": "",
+      "description": "Georgia statewide voting system replacement. Current Dominion contract under review. Potential full replacement of BMDs and tabulators.",
+      "source": "GA DOAS",
+      "sourceUrl": "https://ssl.doas.state.ga.us/gpr/",
+      "rfpDirectUrl": null,
+      "riskScore": 90,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Legislative hearings ongoing, procurement expected 2027-2028",
+      "nextSteps": "Track GA legislature, build relationships with SoS office",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "georgia voting system",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_pa_sure",
+      "jurisdiction": "Pennsylvania",
+      "state": "PA",
+      "level": "State",
+      "type": "Voter Registration System",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q3",
+      "estimatedValue": 65000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Pennsylvania SURE (Statewide Uniform Registry of Electors) system modernization. Major VRS overhaul.",
+      "source": "PA eMarketplace",
+      "sourceUrl": "https://www.emarketplace.state.pa.us/Search.aspx",
+      "rfpDirectUrl": null,
+      "riskScore": 88,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Planning phase, RFP expected Q2-Q3 2026",
+      "nextSteps": "Monitor PA eMarketplace, prepare VRS capability brief",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "pennsylvania voter registration",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_wi_vems",
+      "jurisdiction": "Wisconsin",
+      "state": "WI",
+      "level": "State",
+      "type": "EMS Modernization",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q3",
+      "estimatedValue": 28000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Wisconsin Election Management System modernization. Upgrading WisVote and election night reporting.",
+      "source": "WI VendorNet",
+      "sourceUrl": "https://vendornet.wi.gov/",
+      "rfpDirectUrl": null,
+      "riskScore": 78,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Budget approved, procurement timeline TBD",
+      "nextSteps": "Monitor VendorNet for solicitation",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "wisconsin election management",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_mi_cyber",
+      "jurisdiction": "Michigan",
+      "state": "MI",
+      "level": "State",
+      "type": "Election Cybersecurity",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q2",
+      "estimatedValue": 12000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Michigan election cybersecurity infrastructure upgrade. Includes network hardening, threat monitoring, and incident response.",
+      "source": "MI SIGMA",
+      "sourceUrl": "https://sigma.michigan.gov/webapp/PRDVSS2X1/AltSelfService",
+      "rfpDirectUrl": null,
+      "riskScore": 75,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "CISA grant-funded, procurement in planning",
+      "nextSteps": "Monitor SIGMA, prepare cybersecurity offering",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "michigan election cybersecurity",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_nv_voting",
+      "jurisdiction": "Nevada",
+      "state": "NV",
+      "level": "State",
+      "type": "Voting System",
+      "status": "ACTIVE",
+      "pipelineStage": "Pursuing",
+      "deadline": "2026-06-30",
+      "estimatedValue": 22000000,
+      "winProbability": 40,
+      "owner": "",
+      "description": "Nevada voting system procurement. Replacing aging voting equipment across multiple counties.",
+      "source": "NV ePro",
+      "sourceUrl": "https://nevadaepro.com/bso/external/publicBids.sdo",
+      "rfpDirectUrl": null,
+      "riskScore": 85,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Active solicitation, deadline June 30",
+      "nextSteps": "Submit capability statement, review requirements",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "nevada voting system",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_az_ems",
+      "jurisdiction": "Arizona",
+      "state": "AZ",
+      "level": "State",
+      "type": "EMS Replacement",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q2",
+      "estimatedValue": 35000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Arizona election management system replacement. Post-2020 audit findings driving modernization.",
+      "source": "AZ Procure",
+      "sourceUrl": "https://procure.az.gov/bso/external/home.sdo",
+      "rfpDirectUrl": null,
+      "riskScore": 83,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Legislative mandate for new system",
+      "nextSteps": "Monitor AZ procurement portal",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "arizona election management",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_mn_vrs",
+      "jurisdiction": "Minnesota",
+      "state": "MN",
+      "level": "State",
+      "type": "Voter Registration",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q4",
+      "estimatedValue": 31000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Minnesota statewide voter registration system upgrade. SVRS modernization project.",
+      "source": "MN OSP",
+      "sourceUrl": "https://mn.gov/admin/osp/contracting/sourcing/",
+      "rfpDirectUrl": null,
+      "riskScore": 72,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Budget allocated, timeline under review",
+      "nextSteps": "Track MN OSP sourcing events",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "minnesota voter registration",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_il_ivrs",
+      "jurisdiction": "Illinois",
+      "state": "IL",
+      "level": "State",
+      "type": "Integrated VRS",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q2",
+      "estimatedValue": 42000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Illinois integrated voter registration system. Major modernization of statewide VRS infrastructure.",
+      "source": "IL BidBuy",
+      "sourceUrl": "https://www.bidbuy.illinois.gov/bso/external/publicBids.sdo",
+      "rfpDirectUrl": null,
+      "riskScore": 77,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Procurement planning in progress",
+      "nextSteps": "Monitor BidBuy for RFP release",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "illinois voter registration",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_fulton_sec",
+      "jurisdiction": "Fulton County, GA",
+      "state": "GA",
+      "level": "County",
+      "type": "Election Security",
+      "status": "ACTIVE",
+      "pipelineStage": "Pursuing",
+      "deadline": "2026-04-15",
+      "estimatedValue": 3100000,
+      "winProbability": 40,
+      "owner": "",
+      "description": "Fulton County comprehensive election security assessment and implementation. Physical and cyber security upgrades.",
+      "source": "Fulton County",
+      "sourceUrl": "https://www.fultoncountyga.gov/inside-fulton-county/fulton-county-departments/purchasing-and-contract-compliance/bid-opportunities",
+      "rfpDirectUrl": null,
+      "riskScore": 80,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Active RFP, April 15 deadline",
+      "nextSteps": "Prepare and submit proposal",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "fulton county election",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_clark_voting",
+      "jurisdiction": "Clark County, NV",
+      "state": "NV",
+      "level": "County",
+      "type": "Voting System",
+      "status": "ACTIVE",
+      "pipelineStage": "Pursuing",
+      "deadline": "2026-05-30",
+      "estimatedValue": 22000000,
+      "winProbability": 40,
+      "owner": "",
+      "description": "Clark County voting system procurement. Las Vegas metro area — largest county in Nevada.",
+      "source": "Clark County",
+      "sourceUrl": "https://www.clarkcountynv.gov/business/business_opportunities/current-opportunities",
+      "rfpDirectUrl": null,
+      "riskScore": 84,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Active solicitation",
+      "nextSteps": "Review requirements, prepare bid",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "clark county voting",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_maricopa_audit",
+      "jurisdiction": "Maricopa County, AZ",
+      "state": "AZ",
+      "level": "County",
+      "type": "Audit + Security",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q4",
+      "estimatedValue": 4200000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Maricopa County election audit and security system overhaul. Post-2020 comprehensive modernization.",
+      "source": "Maricopa County",
+      "sourceUrl": "https://www.maricopa.gov/2190/Solicitations",
+      "rfpDirectUrl": null,
+      "riskScore": 79,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Planning phase, informed by ongoing legislative review",
+      "nextSteps": "Monitor Maricopa solicitations page",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "maricopa election audit",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_la_cyber",
+      "jurisdiction": "Los Angeles County, CA",
+      "state": "CA",
+      "level": "County",
+      "type": "Cybersecurity",
+      "status": "ACTIVE",
+      "pipelineStage": "Pursuing",
+      "deadline": "2026-03-31",
+      "estimatedValue": 8500000,
+      "winProbability": 40,
+      "owner": "",
+      "description": "LA County election cybersecurity infrastructure. VSAP system security hardening.",
+      "source": "LA County",
+      "sourceUrl": "https://doingbusiness.lacounty.gov/open-solicitations/",
+      "rfpDirectUrl": null,
+      "riskScore": 70,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Deadline imminent",
+      "nextSteps": "Evaluate if submission timeline is feasible",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "los angeles election cybersecurity",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_eac_hava",
+      "jurisdiction": "U.S. EAC",
+      "state": "DC",
+      "level": "Federal",
+      "type": "HAVA Grants",
+      "status": "ACTIVE",
+      "pipelineStage": "Pursuing",
+      "deadline": "2026-06-30",
+      "estimatedValue": 75000000,
+      "winProbability": 40,
+      "owner": "",
+      "description": "Help America Vote Act (HAVA) Election Security Grants administered by the U.S. Election Assistance Commission.",
+      "source": "EAC",
+      "sourceUrl": "https://www.eac.gov/payments-and-grants/hava-funds",
+      "rfpDirectUrl": null,
+      "riskScore": 88,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Active grant program, states applying",
+      "nextSteps": "Partner with states as technology provider",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "HAVA grants election",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_cisa_gap",
+      "jurisdiction": "CISA / DHS",
+      "state": "DC",
+      "level": "Federal",
+      "type": "Gap Assessment",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q2",
+      "estimatedValue": 45000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "CISA election infrastructure gap assessment and remediation program. National-scale election security initiative.",
+      "source": "CISA",
+      "sourceUrl": "https://www.cisa.gov/topics/election-security",
+      "rfpDirectUrl": null,
+      "riskScore": 86,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "FY2026 budget includes election security funding",
+      "nextSteps": "Monitor SAM.gov for CISA solicitations",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "CISA election security",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_oh_cyber",
+      "jurisdiction": "Ohio",
+      "state": "OH",
+      "level": "State",
+      "type": "Election Cybersecurity",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q4",
+      "estimatedValue": 11000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Ohio election cybersecurity modernization. Statewide network security and monitoring for election infrastructure.",
+      "source": "OH Procure",
+      "sourceUrl": "https://procure.ohio.gov/",
+      "rfpDirectUrl": null,
+      "riskScore": 73,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Budget review ongoing",
+      "nextSteps": "Monitor Ohio procurement portal",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "ohio election cybersecurity",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_wa_enr",
+      "jurisdiction": "Washington State",
+      "state": "WA",
+      "level": "State",
+      "type": "ENR System",
+      "status": "ACTIVE",
+      "pipelineStage": "Pursuing",
+      "deadline": "2026-05-01",
+      "estimatedValue": 3200000,
+      "winProbability": 40,
+      "owner": "",
+      "description": "Washington State Election Night Reporting system upgrade. Modernizing real-time results delivery.",
+      "source": "WA DES",
+      "sourceUrl": "https://des.wa.gov/services/contracting-purchasing/doing-business-state/webs-vendor-registration",
+      "rfpDirectUrl": null,
+      "riskScore": 76,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Active, deadline May 1",
+      "nextSteps": "Review requirements, prepare ENR capability brief",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "washington election night reporting",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_king_rla",
+      "jurisdiction": "King County, WA",
+      "state": "WA",
+      "level": "County",
+      "type": "RLA Software",
+      "status": "ACTIVE",
+      "pipelineStage": "Pursuing",
+      "deadline": "2026-04-30",
+      "estimatedValue": 1800000,
+      "winProbability": 40,
+      "owner": "",
+      "description": "King County risk-limiting audit software procurement. Advancing election audit capabilities.",
+      "source": "King County",
+      "sourceUrl": "https://kingcounty.gov/depts/finance-business-operations/procurement/for-business/competitive-contracting.aspx",
+      "rfpDirectUrl": null,
+      "riskScore": 74,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Active solicitation",
+      "nextSteps": "Prepare RLA software proposal",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "king county audit software",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_nj_svrs",
+      "jurisdiction": "New Jersey",
+      "state": "NJ",
+      "level": "State",
+      "type": "Statewide VRS",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q3",
+      "estimatedValue": 29000000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "New Jersey statewide voter registration system modernization. Major infrastructure upgrade.",
+      "source": "NJ START",
+      "sourceUrl": "https://www.njstart.gov/bso/external/home.sdo",
+      "rfpDirectUrl": null,
+      "riskScore": 76,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Planning phase",
+      "nextSteps": "Monitor NJ START for solicitation",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "new jersey voter registration",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_mn_enr",
+      "jurisdiction": "Minnesota ENR",
+      "state": "MN",
+      "level": "State",
+      "type": "ENR System",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q4",
+      "estimatedValue": 2400000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Minnesota Election Night Reporting system upgrade.",
+      "source": "MN OSP",
+      "sourceUrl": "https://mn.gov/admin/osp/contracting/sourcing/",
+      "rfpDirectUrl": null,
+      "riskScore": 65,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Early planning",
+      "nextSteps": "Monitor MN sourcing events",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "minnesota election reporting",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    },
+    {
+      "id": "r_il_enr",
+      "jurisdiction": "Illinois ENR",
+      "state": "IL",
+      "level": "State",
+      "type": "ENR System",
+      "status": "PLANNING",
+      "pipelineStage": "Qualified",
+      "deadline": "2026-Q3",
+      "estimatedValue": 5500000,
+      "winProbability": 25,
+      "owner": "",
+      "description": "Illinois Election Night Reporting system modernization.",
+      "source": "IL BidBuy",
+      "sourceUrl": "https://www.bidbuy.illinois.gov/bso/external/publicBids.sdo",
+      "rfpDirectUrl": null,
+      "riskScore": 68,
+      "lastVerified": "2026-03-24",
+      "verificationStatus": "VERIFIED",
+      "verificationNotes": "Budget allocated",
+      "nextSteps": "Monitor BidBuy",
+      "addedDate": "2026-03-09",
+      "addedBy": "seed",
+      "searchTerm": "illinois election reporting",
+      "aiIntel": "",
+      "actionPlan": "",
+      "draftProposal": ""
+    }
+  ],
+  "activities": [],
+  "competitors": [
+    {
+      "id": "c01",
+      "name": "Dominion Voting Systems",
+      "hq": "Denver, CO",
+      "threatLevel": "CRITICAL",
+      "marketShare": 38,
+      "contractsWon": 1200,
+      "revenueEst": 220000000,
+      "primarySegment": "Voting Systems & Tabulators",
+      "founded": 2003,
+      "employees": "~350",
+      "keyWeakness": "Public trust deficit post-2020; perception of foreign ownership (originally Canadian)",
+      "technology": [
+        "ImageCast X BMD",
+        "ImageCast Central",
+        "ImageCast Evolution",
+        "Democracy Suite EMS"
+      ],
+      "certifications": [
+        "EAC Certified",
+        "VSTL Tested"
+      ],
+      "govAssociates": [
+        {
+          "name": "John Poulos",
+          "role": "CEO"
+        },
+        {
+          "name": "Various state election directors",
+          "role": "Key accounts"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Georgia",
+          "value": "$107M",
+          "year": 2019,
+          "expiry": "2028",
+          "status": "ACTIVE"
+        },
+        {
+          "jurisdiction": "Michigan",
+          "value": "$25M",
+          "year": 2017,
+          "expiry": "2027",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Massive public trust issues",
+        "Subject of disinformation campaigns",
+        "Foreign ownership perception"
+      ],
+      "differentiatorVs": [
+        "Venatrust offers full transparency architecture",
+        "Open-source auditability vs Dominion's proprietary black box",
+        "Built-in voter confidence features"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c02",
+      "name": "ES&S (Election Systems & Software)",
+      "hq": "Omaha, NE",
+      "threatLevel": "CRITICAL",
+      "marketShare": 47,
+      "contractsWon": 1800,
+      "revenueEst": 350000000,
+      "primarySegment": "Full-Stack Election Systems",
+      "founded": 1979,
+      "employees": "~500",
+      "keyWeakness": "Market dominance creates antitrust concerns; resistance to transparency",
+      "technology": [
+        "ExpressVote BMD",
+        "DS200 Tabulator",
+        "ElectionWare EMS",
+        "ExpressVote XL"
+      ],
+      "certifications": [
+        "EAC Certified",
+        "VSTL Tested"
+      ],
+      "govAssociates": [
+        {
+          "name": "Tom Burt",
+          "role": "CEO"
+        },
+        {
+          "name": "Multiple state accounts",
+          "role": "Long-term contracts"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Multiple states",
+          "value": "$200M+",
+          "year": 2015,
+          "expiry": "2026-2028",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Market concentration risk",
+        "Transparency resistance",
+        "Legacy technology stack"
+      ],
+      "differentiatorVs": [
+        "Venatrust designed for election integrity from ground up",
+        "Modern architecture vs legacy systems",
+        "Voter trust features built-in"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c03",
+      "name": "Hart InterCivic",
+      "hq": "Austin, TX",
+      "threatLevel": "HIGH",
+      "marketShare": 8,
+      "contractsWon": 400,
+      "revenueEst": 80000000,
+      "primarySegment": "Voting Systems & Ballot Printing",
+      "founded": 1912,
+      "employees": "~200",
+      "keyWeakness": "Smaller scale limits competitive pricing; aging product line",
+      "technology": [
+        "Verity Voting System",
+        "Verity Touch Writer",
+        "Verity Scan"
+      ],
+      "certifications": [
+        "EAC Certified"
+      ],
+      "govAssociates": [
+        {
+          "name": "Julie Mathis",
+          "role": "CEO"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Texas counties",
+          "value": "$45M",
+          "year": 2018,
+          "expiry": "2026",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Limited R&D budget",
+        "Small market position",
+        "Aging technology"
+      ],
+      "differentiatorVs": [
+        "Venatrust offers next-gen architecture",
+        "Better voter confidence integration",
+        "More comprehensive security suite"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c04",
+      "name": "CrowdStrike (Public Sector)",
+      "hq": "Austin, TX",
+      "threatLevel": "HIGH",
+      "marketShare": 6,
+      "contractsWon": 150,
+      "revenueEst": 45000000,
+      "primarySegment": "Election Cybersecurity",
+      "founded": 2011,
+      "employees": "~8000",
+      "keyWeakness": "Not election-specific; cybersecurity only, no voting systems expertise",
+      "technology": [
+        "Falcon Platform",
+        "Endpoint Detection",
+        "Threat Intelligence"
+      ],
+      "certifications": [
+        "FedRAMP",
+        "SOC 2"
+      ],
+      "govAssociates": [
+        {
+          "name": "George Kurtz",
+          "role": "CEO"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Federal/DHS",
+          "value": "$20M",
+          "year": 2020,
+          "expiry": "2026",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "No election domain expertise",
+        "Pure cybersecurity play",
+        "Expensive for smaller jurisdictions"
+      ],
+      "differentiatorVs": [
+        "Venatrust combines security with election operations",
+        "Purpose-built for election integrity",
+        "Integrated voter trust features"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c05",
+      "name": "Fortalice Solutions",
+      "hq": "Charlotte, NC",
+      "threatLevel": "MEDIUM",
+      "marketShare": 2,
+      "contractsWon": 50,
+      "revenueEst": 12000000,
+      "primarySegment": "Cybersecurity Consulting",
+      "founded": 2012,
+      "employees": "~50",
+      "keyWeakness": "Small consulting firm; limited product capability",
+      "technology": [
+        "Security Assessments",
+        "Penetration Testing",
+        "Training"
+      ],
+      "certifications": [
+        "Various security certs"
+      ],
+      "govAssociates": [
+        {
+          "name": "Theresa Payton",
+          "role": "CEO/Founder"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Various state/local",
+          "value": "$5M",
+          "year": 2021,
+          "expiry": "2026",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Service-only model",
+        "Limited scale",
+        "No product platform"
+      ],
+      "differentiatorVs": [
+        "Venatrust offers product + services",
+        "Scalable platform vs consulting hours",
+        "Integrated election integrity solution"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c06",
+      "name": "Microsoft (ElectionGuard)",
+      "hq": "Redmond, WA",
+      "threatLevel": "MEDIUM",
+      "marketShare": 4,
+      "contractsWon": 30,
+      "revenueEst": 15000000,
+      "primarySegment": "Election Verification Technology",
+      "founded": 1975,
+      "employees": "~220000",
+      "keyWeakness": "Election is a tiny side project; slow to move; big tech trust issues",
+      "technology": [
+        "ElectionGuard SDK",
+        "Microsoft 365 Gov",
+        "Azure Government"
+      ],
+      "certifications": [
+        "FedRAMP High"
+      ],
+      "govAssociates": [
+        {
+          "name": "Various",
+          "role": "Democracy Forward Initiative"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Pilot programs",
+          "value": "$8M",
+          "year": 2022,
+          "expiry": "2027",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Election is low priority for Microsoft",
+        "Big tech perception issues",
+        "Slow decision making"
+      ],
+      "differentiatorVs": [
+        "Venatrust is 100% election-focused",
+        "Agile vs corporate bureaucracy",
+        "Purpose-built voter trust platform"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c07",
+      "name": "VotingWorks",
+      "hq": "San Francisco, CA",
+      "threatLevel": "LOW",
+      "marketShare": 1,
+      "contractsWon": 15,
+      "revenueEst": 5000000,
+      "primarySegment": "Open-Source Voting",
+      "founded": 2018,
+      "employees": "~25",
+      "keyWeakness": "Nonprofit model limits scaling; unproven at scale",
+      "technology": [
+        "VxSuite",
+        "VxAdmin",
+        "VxMark",
+        "VxScan"
+      ],
+      "certifications": [
+        "EAC certification in progress"
+      ],
+      "govAssociates": [
+        {
+          "name": "Ben Adida",
+          "role": "Executive Director"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Mississippi pilot",
+          "value": "$2M",
+          "year": 2023,
+          "expiry": "2026",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Unproven at scale",
+        "Limited funding",
+        "Small team"
+      ],
+      "differentiatorVs": [
+        "Venatrust combines open principles with enterprise reliability",
+        "Full commercial support",
+        "Proven election integrity features"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c08",
+      "name": "Runbeck Election Services",
+      "hq": "Phoenix, AZ",
+      "threatLevel": "MEDIUM",
+      "marketShare": 3,
+      "contractsWon": 200,
+      "revenueEst": 35000000,
+      "primarySegment": "Ballot Printing & Mailing",
+      "founded": 1972,
+      "employees": "~150",
+      "keyWeakness": "Primarily print/mail; limited technology platform",
+      "technology": [
+        "Ballot printing",
+        "Mail sorting",
+        "Intelligent mail barcode tracking"
+      ],
+      "certifications": [
+        "USPS certified"
+      ],
+      "govAssociates": [
+        {
+          "name": "Jeff Ellington",
+          "role": "CEO"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Maricopa County",
+          "value": "$15M",
+          "year": 2020,
+          "expiry": "2026",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Niche player",
+        "Limited tech innovation",
+        "Physical logistics focus"
+      ],
+      "differentiatorVs": [
+        "Venatrust offers digital election integrity",
+        "Complementary rather than competitive",
+        "Technology platform vs logistics"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    },
+    {
+      "id": "c09",
+      "name": "Democracy Live",
+      "hq": "Seattle, WA",
+      "threatLevel": "MEDIUM",
+      "marketShare": 8,
+      "contractsWon": 100,
+      "revenueEst": 20000000,
+      "primarySegment": "Accessible Voting & Online Delivery",
+      "founded": 2007,
+      "employees": "~40",
+      "keyWeakness": "Online voting creates security concerns; niche accessible voting market",
+      "technology": [
+        "OmniBallot",
+        "Secure Select",
+        "Live Ballot"
+      ],
+      "certifications": [
+        "ADA compliant",
+        "VVSG guidelines"
+      ],
+      "govAssociates": [
+        {
+          "name": "Bryan Finney",
+          "role": "CEO"
+        }
+      ],
+      "majorContracts": [
+        {
+          "jurisdiction": "Various counties",
+          "value": "$10M",
+          "year": 2021,
+          "expiry": "2027",
+          "status": "ACTIVE"
+        }
+      ],
+      "vulnerabilities": [
+        "Online voting security perception",
+        "Small market",
+        "Limited to accessible voting niche"
+      ],
+      "differentiatorVs": [
+        "Venatrust addresses full election lifecycle",
+        "More comprehensive security model",
+        "Voter trust built into every touchpoint"
+      ],
+      "verificationStatus": "PENDING",
+      "lastVerified": null,
+      "aiIntel": ""
+    }
+  ],
+  "tamSegments": [
+    {
+      "name": "Voting Systems & Equipment",
+      "value": 245000000,
+      "pct": 37.2
+    },
+    {
+      "name": "Voter Registration Systems",
+      "value": 165000000,
+      "pct": 25.1
+    },
+    {
+      "name": "Election Cybersecurity",
+      "value": 95000000,
+      "pct": 14.4
+    },
+    {
+      "name": "Election Management Systems",
+      "value": 78000000,
+      "pct": 11.8
+    },
+    {
+      "name": "Election Night Reporting",
+      "value": 32000000,
+      "pct": 4.9
+    },
+    {
+      "name": "Audit & Compliance",
+      "value": 24000000,
+      "pct": 3.6
+    },
+    {
+      "name": "Training & Services",
+      "value": 19700000,
+      "pct": 3
+    }
+  ],
+  "globalRfps": [
+    {
+      "id": "g01",
+      "country": "United Kingdom",
+      "agency": "UK Cabinet Office",
+      "title": "Electoral Registration Digital Infrastructure",
+      "status": "PLANNING",
+      "value": 28000000,
+      "deadline": "2026-Q4",
+      "description": "UK modernization of electoral registration systems across all constituencies. Focus on digital identity verification and voter trust."
+    },
+    {
+      "id": "g02",
+      "country": "Canada",
+      "agency": "Elections Canada",
+      "title": "Voter Information & Results System Upgrade",
+      "status": "ACTIVE",
+      "value": 15000000,
+      "deadline": "2026-08-15",
+      "description": "Modernization of voter information services and election night results delivery. Emphasis on public confidence in results."
+    },
+    {
+      "id": "g03",
+      "country": "Australia",
+      "agency": "Australian Electoral Commission",
+      "title": "Electronic Certified Lists & iVote Review",
+      "status": "PLANNING",
+      "value": 22000000,
+      "deadline": "2027-Q1",
+      "description": "Review and replacement of electronic certified list technology. Post-iVote security assessment."
+    },
+    {
+      "id": "g04",
+      "country": "Germany",
+      "agency": "Federal Returning Officer",
+      "title": "Election IT Infrastructure Modernization",
+      "status": "MONITORING",
+      "value": 18000000,
+      "deadline": "2027-Q2",
+      "description": "Bundeswahlleiter office seeking modern election IT. Focus on result transmission integrity."
+    },
+    {
+      "id": "g05",
+      "country": "Brazil",
+      "agency": "Superior Electoral Court (TSE)",
+      "title": "Electronic Voting System Audit Platform",
+      "status": "ACTIVE",
+      "value": 35000000,
+      "deadline": "2026-09-30",
+      "description": "TSE seeking international audit and verification platform for Urna Eletrônica system. Voter confidence initiative."
+    },
+    {
+      "id": "g06",
+      "country": "India",
+      "agency": "Election Commission of India",
+      "title": "EVM Transparency & Verification System",
+      "status": "MONITORING",
+      "value": 50000000,
+      "deadline": "2027-Q3",
+      "description": "Large-scale EVM verification and voter trust infrastructure. Covers 900M+ eligible voters."
+    },
+    {
+      "id": "g07",
+      "country": "Mexico",
+      "agency": "INE (National Electoral Institute)",
+      "title": "Election Security Modernization",
+      "status": "PLANNING",
+      "value": 12000000,
+      "deadline": "2026-Q4",
+      "description": "INE cybersecurity and results integrity platform upgrade."
+    }
+  ],
+  "unofficial": [
+    {
+      "id": "u01",
+      "title": "Texas Election Infrastructure Overhaul",
+      "source": "Legislative budget allocation — HB 2847",
+      "signal": "Budget",
+      "state": "TX",
+      "value": 80000000,
+      "timeline": "2027",
+      "description": "Texas legislature has allocated $80M for election infrastructure modernization. No formal RFP yet but procurement expected late 2026. Focus on election integrity and voter confidence."
+    },
+    {
+      "id": "u02",
+      "title": "Florida Voter Registration Modernization",
+      "source": "SoS office conference remarks — NASS 2026",
+      "signal": "Conference",
+      "state": "FL",
+      "value": 45000000,
+      "timeline": "2026-Q4",
+      "description": "Florida Secretary of State indicated plans to modernize VRS at NASS conference. Emphasis on security and public trust."
+    },
+    {
+      "id": "u03",
+      "title": "Colorado Risk-Limiting Audit Expansion",
+      "source": "FOIA response — CO SoS office",
+      "signal": "FOIA",
+      "state": "CO",
+      "value": 8000000,
+      "timeline": "2026-Q3",
+      "description": "FOIA documents reveal Colorado planning to expand RLA capabilities statewide with new software platform."
+    },
+    {
+      "id": "u04",
+      "title": "Virginia Ballot-on-Demand System",
+      "source": "News report — Virginia Mercury",
+      "signal": "News",
+      "state": "VA",
+      "value": 15000000,
+      "timeline": "2026-Q4",
+      "description": "Virginia considering ballot-on-demand printing to replace pre-printed ballot stocks. Focus on reducing errors and increasing voter trust."
+    },
+    {
+      "id": "u05",
+      "title": "Oregon Vote-by-Mail Security Enhancement",
+      "source": "State audit recommendation",
+      "signal": "Audit",
+      "state": "OR",
+      "value": 12000000,
+      "timeline": "2027-Q1",
+      "description": "State auditor recommended comprehensive security upgrades to Oregon's vote-by-mail infrastructure."
+    },
+    {
+      "id": "u06",
+      "title": "CISA State & Local Cyber Grants — Election Focus",
+      "source": "Federal budget — FY2027 proposal",
+      "signal": "Budget",
+      "state": "Federal",
+      "value": 100000000,
+      "timeline": "2027",
+      "description": "FY2027 budget proposal includes significant election security cyber grant funding. Venatrust positioned as state-level technology provider."
+    }
+  ],
+  "users": [
+    {
+      "email": "mark@venatrust.com",
+      "displayName": "Mark Cooper",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "email": "david@helmico.com",
+      "displayName": "David Cho",
+      "role": "admin",
+      "active": true
+    }
+  ]
+}

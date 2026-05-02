@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venatrust — Election Security Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0f1e;--bg2:#0d1525;--bg3:#111927;--bg4:#1a2332;
+--green:#00FF94;--blue:#00B4FF;--yellow:#FFB800;--red:#ff4545;--purple:#b450ff;--orange:#ff8c00;
+--text1:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--text4:#475569;
+--font:'JetBrains Mono','Fira Mono','Courier New',monospace;
+--border:#1e293b;--glow:0 0 20px rgba(0,255,148,.15);
+}
+html,body{height:100%;background:var(--bg);color:var(--text1);font-family:var(--font);font-size:13px;overflow-x:hidden}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:var(--font);outline:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--text4);border-radius:3px}
+
+/* USER PICKER */
+#userPick{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .4s}
+#userPick.hide{opacity:0;pointer-events:none}
+#userPick .logo{font-size:32px;margin-bottom:16px;color:var(--green);letter-spacing:4px;font-weight:700}
+#userPick h1{font-size:18px;color:var(--green);margin-bottom:6px;letter-spacing:2px}
+#userPick p{color:var(--text3);font-size:11px;margin-bottom:24px}
+#userPick select{background:var(--bg3);border:1px solid var(--border);color:var(--text1);padding:10px 16px;width:340px;border-radius:4px;font-size:13px}
+#userPick select:focus{border-color:var(--green)}
+#userPick button{margin-top:16px;background:var(--green);color:#000;padding:10px 24px;border-radius:4px;font-size:12px;font-weight:700}
+#userPick .err{color:var(--red);font-size:11px;margin-top:8px;min-height:16px}
+
+/* TOP BAR */
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top-brand{color:var(--green);font-weight:700;font-size:14px;letter-spacing:1px;white-space:nowrap}
+.top-brand span{color:var(--text3);font-weight:400;font-size:11px;margin-left:8px}
+.top-stats{display:flex;gap:12px;margin-left:auto}
+.top-stat{text-align:center;padding:2px 10px;border-left:1px solid var(--border)}
+.top-stat .val{font-size:16px;font-weight:700;color:var(--green)}
+.top-stat .lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+#whoami{font-size:10px;color:var(--text3);padding:4px 8px;border:1px solid var(--border);border-radius:4px;cursor:pointer}
+#whoami:hover{color:var(--text1);border-color:var(--text2)}
+.btn{padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600;transition:all .2s}
+.btn-green{background:var(--green);color:#000}.btn-green:hover{box-shadow:var(--glow)}
+.btn-blue{background:var(--blue);color:#000}.btn-blue:hover{opacity:.9}
+.btn-purple{background:var(--purple);color:#fff}.btn-purple:hover{opacity:.9}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--text2)}
+.btn-red{background:var(--red);color:#fff}
+.btn-yellow{background:var(--yellow);color:#000}
+.btn-sm{padding:4px 8px;font-size:10px}
+
+/* TABS */
+#tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:10px 18px;color:var(--text3);font-size:11px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;text-transform:uppercase;letter-spacing:1px}
+.tab:hover{color:var(--text1);background:var(--bg3)}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.tab .badge{background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;margin-left:6px}
+
+#content{padding:20px;max-width:1400px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border-radius:20px;font-size:10px;font-weight:600;background:var(--bg3);color:var(--text3);border:1px solid var(--border);cursor:pointer;transition:all .2s;text-transform:uppercase}
+.filter-btn:hover{color:var(--text1)}
+.filter-btn.active{background:var(--green);color:#000;border-color:var(--green)}
+.filter-btn .cnt{margin-left:4px;opacity:.7}
+
+/* RFP CARDS */
+.rfp-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;overflow:hidden;transition:border-color .2s}
+.rfp-card:hover{border-color:var(--text4)}
+.rfp-header{display:flex;align-items:center;padding:12px 16px;gap:12px;cursor:pointer;flex-wrap:wrap}
+.rfp-header:hover{background:var(--bg3)}
+.status-badge{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.status-ACTIVE{background:rgba(0,255,148,.15);color:var(--green)}
+.status-CRITICAL{background:rgba(255,69,69,.15);color:var(--red)}
+.status-PLANNING{background:rgba(255,184,0,.15);color:var(--yellow)}
+.status-MONITORING{background:rgba(0,180,255,.15);color:var(--blue)}
+.status-AWARDED{background:rgba(100,116,139,.15);color:var(--text3)}
+.status-CLOSED{background:rgba(71,85,105,.15);color:var(--text4)}
+.status-ARCHIVED{background:rgba(71,85,105,.15);color:var(--text4);text-decoration:line-through}
+.stage-badge{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;background:rgba(180,80,255,.15);color:var(--purple);text-transform:uppercase;letter-spacing:.5px}
+.rfp-title{flex:1;font-weight:600;color:var(--text1);font-size:12px;min-width:200px}
+.rfp-meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.rfp-meta span{font-size:10px;color:var(--text3)}
+.rfp-meta .val{color:var(--text1);font-weight:600}
+.risk-badge{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.risk-high{background:rgba(0,255,148,.15);color:var(--green)}
+.risk-med{background:rgba(255,184,0,.15);color:var(--yellow)}
+.risk-low{background:rgba(255,69,69,.15);color:var(--red)}
+.rfp-expand{display:none;padding:16px;background:var(--bg3);border-top:1px solid var(--border)}
+.rfp-expand.show{display:block}
+.rfp-expand p{margin-bottom:8px;color:var(--text2);font-size:11px;line-height:1.6}
+.rfp-expand .label{color:var(--text3);font-size:10px;text-transform:uppercase;margin-bottom:2px;margin-top:8px}
+.rfp-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.countdown{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px}
+.countdown-urgent{background:rgba(255,69,69,.15);color:var(--red)}
+.countdown-soon{background:rgba(255,184,0,.15);color:var(--yellow)}
+.countdown-ok{background:rgba(0,255,148,.15);color:var(--green)}
+.countdown-past{background:rgba(100,116,139,.15);color:var(--text4)}
+
+/* INLINE EDIT CONTROLS */
+.inline-edit{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px;background:var(--bg2);border-radius:4px;border:1px dashed var(--border)}
+.inline-edit label{font-size:10px;color:var(--text3);display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px}
+.inline-edit select,.inline-edit input{background:var(--bg);border:1px solid var(--border);color:var(--text1);padding:5px 8px;border-radius:3px;font-size:11px}
+.inline-edit input[type=range]{padding:0;width:120px}
+.inline-edit .field{display:flex;flex-direction:column}
+.win-prob-display{font-size:10px;color:var(--green);font-weight:700;margin-left:6px}
+
+/* ACTIVITY LOG */
+.activity-log{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+.activity-log h4{color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.activity-row{padding:6px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;font-size:10px;color:var(--text2)}
+.activity-row:last-child{border-bottom:none}
+.activity-row .a-type{padding:1px 6px;border-radius:3px;font-size:8px;font-weight:700;text-transform:uppercase;background:var(--bg2);color:var(--text3);min-width:70px;text-align:center}
+.activity-row .a-type.note{background:rgba(0,180,255,.15);color:var(--blue)}
+.activity-row .a-type.call{background:rgba(0,255,148,.15);color:var(--green)}
+.activity-row .a-type.meeting{background:rgba(180,80,255,.15);color:var(--purple)}
+.activity-row .a-type.email{background:rgba(255,184,0,.15);color:var(--yellow)}
+.activity-row .a-type.stage_change,.activity-row .a-type.status_change{background:rgba(255,140,0,.15);color:var(--orange)}
+.activity-row .a-time{color:var(--text4);min-width:130px}
+.activity-row .a-author{color:var(--text3);min-width:140px}
+.activity-row .a-content{flex:1;color:var(--text2)}
+.activity-add{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.activity-add select,.activity-add input{background:var(--bg2);border:1px solid var(--border);color:var(--text1);padding:5px 8px;border-radius:3px;font-size:11px}
+.activity-add input{flex:1;min-width:200px}
+
+/* AI PANELS */
+.ai-panel{background:var(--bg);border:1px solid var(--purple);border-radius:6px;padding:16px;margin-top:12px;position:relative}
+.ai-panel::before{content:'AI';position:absolute;top:-8px;left:12px;background:var(--purple);color:#fff;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700}
+.ai-panel p{color:var(--text2);font-size:11px;line-height:1.7;margin-bottom:6px}
+.ai-panel .section-title{color:var(--purple);font-size:10px;font-weight:700;text-transform:uppercase;margin:12px 0 4px;letter-spacing:1px}
+.proposal-panel{background:var(--bg);border:2px solid var(--green);border-radius:6px;padding:20px;margin-top:12px;position:relative}
+.proposal-panel::before{content:'📝 DRAFT PROPOSAL — REVIEW REQUIRED';position:absolute;top:-10px;left:12px;background:var(--green);color:#000;font-size:9px;padding:2px 8px;border-radius:3px;font-weight:700}
+.proposal-panel p,.proposal-panel li{color:var(--text2);font-size:11px;line-height:1.7}
+.proposal-warn{background:rgba(255,184,0,.1);border:1px solid var(--yellow);border-radius:4px;padding:8px 12px;margin-top:12px;color:var(--yellow);font-size:10px;font-weight:600}
+
+/* DAILY HUNT */
+.hunt-header{text-align:center;margin-bottom:24px}
+.hunt-header h2{color:var(--green);font-size:18px;margin-bottom:4px}
+.hunt-header p{color:var(--text3);font-size:11px}
+.hunt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;max-width:800px;margin-left:auto;margin-right:auto}
+.hunt-row{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.hunt-row .q-label{color:var(--text2);font-weight:600}
+.hunt-status{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase}
+.hunt-status.waiting{background:var(--bg3);color:var(--text4)}
+.hunt-status.searching{background:rgba(0,180,255,.15);color:var(--blue);animation:pulse 1s infinite}
+.hunt-status.done{background:rgba(0,255,148,.15);color:var(--green)}
+.hunt-status.error{background:rgba(255,69,69,.15);color:var(--red)}
+.hunt-status.empty{background:rgba(255,184,0,.15);color:var(--yellow)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hunt-progress{max-width:800px;margin:0 auto 24px;background:var(--bg3);border-radius:4px;height:6px;overflow:hidden}
+.hunt-progress-bar{height:100%;background:var(--green);transition:width .5s;border-radius:4px;width:0}
+.hunt-results{display:grid;gap:12px}
+.hunt-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px;transition:border-color .2s}
+.hunt-card:hover{border-color:var(--blue)}
+.hunt-card-top{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap}
+.hunt-card .type-badge{padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700;background:rgba(0,180,255,.15);color:var(--blue)}
+.hunt-card .level-badge{padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600;background:var(--bg3);color:var(--text3)}
+.hunt-card h3{font-size:13px;color:var(--text1);margin-bottom:6px}
+.hunt-card .agency{color:var(--text3);font-size:11px;margin-bottom:8px}
+.hunt-card .hunt-meta{display:flex;gap:16px;font-size:10px;color:var(--text3);margin-bottom:10px;flex-wrap:wrap}
+.hunt-card .hunt-meta .val{color:var(--text1);font-weight:600}
+.hunt-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+.hunt-details{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.hunt-details.show{display:block}
+
+/* COMPETITORS */
+.comp-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;margin-bottom:10px;overflow:hidden}
+.comp-header{display:flex;align-items:center;padding:14px 16px;gap:12px;cursor:pointer;flex-wrap:wrap}
+.comp-header:hover{background:var(--bg3)}
+.comp-name{font-weight:700;font-size:13px;flex:1;min-width:150px}
+.threat-CRITICAL{color:var(--red)}
+.threat-HIGH{color:var(--orange)}
+.threat-MEDIUM{color:var(--yellow)}
+.threat-LOW{color:var(--green)}
+.comp-expand{display:none;padding:16px;background:var(--bg3);border-top:1px solid var(--border)}
+.comp-expand.show{display:block}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.comp-section h4{color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.comp-section p,.comp-section li{color:var(--text2);font-size:11px;line-height:1.6}
+.comp-section ul{margin-left:14px}
+
+/* TAM */
+.tam-header{text-align:center;margin-bottom:24px}
+.tam-header h2{color:var(--green);font-size:22px}
+.tam-header .tam-total{font-size:36px;font-weight:700;color:var(--green);margin:8px 0}
+.tam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:24px}
+.tam-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px}
+.tam-card h3{color:var(--text1);font-size:13px;margin-bottom:8px}
+.tam-card .tam-val{font-size:20px;font-weight:700;color:var(--green);margin-bottom:4px}
+.tam-card .tam-pct{font-size:11px;color:var(--text3)}
+.tam-bar{height:4px;background:var(--bg3);border-radius:2px;margin-top:8px;overflow:hidden}
+.tam-bar-fill{height:100%;background:var(--green);border-radius:2px;transition:width 1s}
+
+/* GLOBAL + UNOFFICIAL */
+.global-card,.prospect-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:10px}
+.global-card h3,.prospect-card h3{color:var(--text1);font-size:13px;margin-bottom:6px}
+.global-card .country-badge{padding:2px 8px;border-radius:3px;font-size:10px;font-weight:600;background:rgba(0,180,255,.15);color:var(--blue)}
+.prospect-source{font-size:10px;color:var(--text3);font-style:italic}
+
+/* TOAST */
+#toastWrap{position:fixed;top:20px;right:20px;z-index:10000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--bg2);border:1px solid var(--border);color:var(--text1);padding:10px 16px;border-radius:6px;font-size:11px;animation:slideIn .3s;pointer-events:auto;max-width:360px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--blue);color:var(--blue)}
+.toast.warn{border-color:var(--yellow);color:var(--yellow)}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-bg.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px;width:100%;max-width:600px}
+.modal h2{color:var(--green);font-size:14px;margin-bottom:16px}
+.modal .form-row{margin-bottom:12px}
+.modal label{display:block;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.modal input,.modal select,.modal textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text1);padding:8px 10px;border-radius:4px;font-size:12px}
+.modal textarea{min-height:60px;resize:vertical}
+.modal .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+/* PDF VIEWER */
+#pdfModal{display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.85);overflow-y:auto;padding:20px}
+#pdfModal.show{display:block}
+#pdfModalHeader{position:sticky;top:0;background:var(--bg2);padding:10px 16px;display:flex;align-items:center;gap:12px;border-radius:6px 6px 0 0;z-index:1}
+#pdfModalClose{background:var(--red);color:#fff;padding:4px 10px;border-radius:3px;font-size:11px}
+#pdfPages{max-width:900px;margin:0 auto;background:var(--bg2);padding:20px;border-radius:0 0 6px 6px}
+#pdfPages canvas{width:100%;margin-bottom:12px;border-radius:4px}
+
+/* SPINNER + MISC */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--text4);border-top-color:var(--green);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text4)}
+.empty-state h3{font-size:16px;margin-bottom:8px;color:var(--text3)}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.section-header h2{color:var(--text1);font-size:15px;font-weight:700}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:600;margin-right:4px}
+.tag-green{background:rgba(0,255,148,.12);color:var(--green)}
+.tag-blue{background:rgba(0,180,255,.12);color:var(--blue)}
+.tag-yellow{background:rgba(255,184,0,.12);color:var(--yellow)}
+.tag-red{background:rgba(255,69,69,.12);color:var(--red)}
+.tag-purple{background:rgba(180,80,255,.12);color:var(--purple)}
+.live-dot{display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:4px;animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+
+<!-- USER PICKER (first-load identity prompt) -->
+<div id="userPick">
+  <div class="logo">VENATRUST</div>
+  <h1>ELECTION SECURITY INTELLIGENCE</h1>
+  <p>Pick your identity to begin</p>
+  <select id="userPickSelect"><option value="">Loading users…</option></select>
+  <button id="userPickBtn">Continue</button>
+  <div class="err" id="userPickErr"></div>
+</div>
+
+<!-- TOAST WRAP -->
+<div id="toastWrap"></div>
+
+<!-- TOP BAR -->
+<div id="topbar" style="display:none">
+  <div class="top-brand">VENATRUST<span>Election Security Intelligence</span></div>
+  <div style="display:flex;align-items:center;gap:4px;margin-left:8px"><span class="live-dot"></span><span style="color:var(--green);font-size:10px;font-weight:600">LIVE</span></div>
+  <div class="top-stats">
+    <div class="top-stat"><div class="val" id="statLive">0</div><div class="lbl">Live RFPs</div></div>
+    <div class="top-stat"><div class="val" id="statCritical">0</div><div class="lbl">Critical</div></div>
+    <div class="top-stat"><div class="val" id="statAction">0</div><div class="lbl">Action Plans</div></div>
+    <div class="top-stat"><div class="val" id="statVerified">0</div><div class="lbl">Verified</div></div>
+    <div class="top-stat"><div class="val" id="statPipeline">$0</div><div class="lbl">Pipeline</div></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-green" onclick="addRfpModal()">+ ADD RFP</button>
+    <button class="btn btn-blue" onclick="scanNewRfps()">SCAN NEW RFPs</button>
+    <button class="btn btn-purple" onclick="verifyAll()">✓ VERIFY ALL</button>
+    <span id="whoami" onclick="changeUser()"></span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div id="tabs" style="display:none">
+  <div class="tab active" data-tab="tracker">RFP Tracker</div>
+  <div class="tab" data-tab="hunt">Daily Hunt ⚡</div>
+  <div class="tab" data-tab="tam">TAM Analysis</div>
+  <div class="tab" data-tab="competitors">Competitors</div>
+  <div class="tab" data-tab="global">Global RFPs</div>
+  <div class="tab" data-tab="unofficial">Unofficial Prospects</div>
+</div>
+
+<!-- CONTENT -->
+<div id="content" style="display:none">
+  <div class="tab-panel active" id="panel-tracker">
+    <div class="section-header">
+      <h2>Election Technology RFP Tracker</h2>
+    </div>
+    <div class="filter-bar" id="filterBar"></div>
+    <div id="rfpList"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-hunt">
+    <div class="hunt-header">
+      <h2>⚡ DAILY HUNT — Live RFP Search</h2>
+      <p>Searches SAM.gov, state portals, BidNet, DemandStar, and pre-solicitation sources via AI-powered web search</p>
+      <p style="color:var(--yellow);font-size:10px;margin-top:4px">Focused on: Election integrity • Voter trust • Election confidence</p>
+    </div>
+    <div style="text-align:center;margin-bottom:20px">
+      <button class="btn btn-green" style="padding:12px 32px;font-size:14px" id="huntBtn" onclick="runHunt()">⚡ RUN HUNT</button>
+      <div style="color:var(--text4);font-size:10px;margin-top:8px">Backend filters past-deadline results automatically</div>
+    </div>
+    <div class="hunt-grid" id="huntGrid"></div>
+    <div class="hunt-progress"><div class="hunt-progress-bar" id="huntProgress"></div></div>
+    <div id="huntResults"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-tam">
+    <div class="tam-header">
+      <h2>Total Addressable Market</h2>
+      <div class="tam-total" id="tamTotal">$0</div>
+      <p style="color:var(--text3)">Election Technology Pipeline — 2026-2028</p>
+    </div>
+    <div class="tam-grid" id="tamGrid"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-competitors">
+    <div class="section-header">
+      <h2>Competitive Intelligence</h2>
+      <button class="btn btn-sm btn-purple" onclick="verifyAllCompetitors()">🔍 VERIFY ALL</button>
+    </div>
+    <div id="compList"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-global">
+    <div class="section-header"><h2>Global Election Technology Opportunities</h2></div>
+    <div id="globalList"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-unofficial">
+    <div class="section-header">
+      <h2>Pre-Market Intelligence</h2>
+      <p style="color:var(--text3);font-size:11px">Early-stage signals — not yet formally posted</p>
+    </div>
+    <div id="unofficialList"></div>
+  </div>
+</div>
+
+<!-- ADD RFP MODAL -->
+<div class="modal-bg" id="rfpModal">
+  <div class="modal">
+    <h2 id="rfpModalTitle">+ Add RFP</h2>
+    <div class="form-row"><label>Jurisdiction *</label><input id="f-jurisdiction" placeholder="e.g. North Carolina, Fulton County GA"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>State *</label><input id="f-state" maxlength="2" placeholder="NC"></div>
+      <div class="form-row"><label>Level *</label>
+        <select id="f-level"><option>State</option><option>County</option><option>City</option><option>Federal</option></select>
+      </div>
+    </div>
+    <div class="form-row"><label>Type *</label><input id="f-type" placeholder="e.g. EMS Replacement"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Status</label>
+        <select id="f-status"><option>PLANNING</option><option>ACTIVE</option><option>CRITICAL</option><option>MONITORING</option><option>AWARDED</option><option>CLOSED</option></select>
+      </div>
+      <div class="form-row"><label>Pipeline Stage</label>
+        <select id="f-stage"><option>Lead</option><option>Qualified</option><option>Pursuing</option><option>Proposal Drafted</option><option>Submitted</option><option>Awarded</option><option>Lost</option><option>No-Bid</option></select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Deadline</label><input id="f-deadline" placeholder="2026-09-30 or 2026-Q4"></div>
+      <div class="form-row"><label>Estimated Value (USD)</label><input id="f-value" type="number" placeholder="5000000"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Win Probability (%)</label><input id="f-prob" type="number" min="0" max="100" placeholder="25"></div>
+      <div class="form-row"><label>Owner</label><select id="f-owner"></select></div>
+    </div>
+    <div class="form-row"><label>Source *</label><input id="f-source" placeholder="e.g. NC SBE"></div>
+    <div class="form-row"><label>Source URL</label><input id="f-sourceUrl" placeholder="https://..."></div>
+    <div class="form-row"><label>RFP Direct URL (PDF)</label><input id="f-rfpDirectUrl" placeholder="https://...pdf"></div>
+    <div class="form-row"><label>Description</label><textarea id="f-description"></textarea></div>
+    <div class="form-row"><label>Next Steps</label><textarea id="f-nextSteps"></textarea></div>
+    <div class="actions">
+      <button class="btn btn-outline" onclick="closeRfpModal()">Cancel</button>
+      <button class="btn btn-green" id="rfpModalSave" onclick="saveRfpModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF MODAL -->
+<div id="pdfModal">
+  <div id="pdfModalHeader">
+    <button id="pdfModalClose" onclick="closePdf()">✕ Close</button>
+    <span id="pdfModalTitle" style="color:var(--text1);font-size:12px;flex:1"></span>
+    <a id="pdfDownload" href="#" target="_blank" class="btn btn-sm btn-blue">⬇ Download</a>
+  </div>
+  <div id="pdfPages"></div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG — single source of truth for backend URL.
+// To deploy against n8n: change this one constant.
+// ============================================================
+const BACKEND_URL = 'http://localhost:4000';
+// In production, the bearer token should be injected by the deploy environment.
+// For local dev against the mock server, any non-empty value works.
+const BEARER_TOKEN = 'dev-token';
+
+// ============================================================
+// STATE
+// ============================================================
+let pipelineData = { rfps:[], activities:[], competitors:[], tamSegments:[], globalRfps:[], unofficial:[], users:[] };
+let huntResults = [];
+let huntRunning = false;
+let activeFilter = 'ALL';
+let currentUser = null;
+let editingRfpId = null;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function $(id){return document.getElementById(id)}
+function fmtMoney(n){if(!n)return'—';if(n>=1e9)return'$'+(n/1e9).toFixed(1)+'B';if(n>=1e6)return'$'+(n/1e6).toFixed(1)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(0)+'K';return'$'+n}
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]))}
+
+function toast(msg, type='info', ms=4000){
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('toastWrap').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 300); }, ms);
+}
+
+function safeLocalSet(k, v){
+  try { localStorage.setItem(k, v); }
+  catch(e){ toast('localStorage write failed: '+e.message, 'warn'); }
+}
+
+function getDeadlineInfo(deadline){
+  if(!deadline) return {text:'TBD', cls:'countdown-ok', days:999};
+  if(typeof deadline === 'string' && deadline.includes('Q')){
+    const [y,q] = deadline.split('-Q');
+    const months = {1:2, 2:5, 3:8, 4:11};
+    const d = new Date(parseInt(y), months[parseInt(q)], 30);
+    const diff = Math.ceil((d - new Date())/(1000*60*60*24));
+    return {text:deadline, cls:diff<0?'countdown-past':diff<30?'countdown-urgent':diff<90?'countdown-soon':'countdown-ok', days:diff};
+  }
+  const d = new Date(deadline);
+  const diff = Math.ceil((d - new Date())/(1000*60*60*24));
+  let text;
+  if(diff<0) text = Math.abs(diff)+'d ago';
+  else if(diff===0) text = 'TODAY';
+  else text = diff+'d left';
+  return {text, cls:diff<0?'countdown-past':diff<14?'countdown-urgent':diff<60?'countdown-soon':'countdown-ok', days:diff};
+}
+
+const STAGE_DEFAULTS = {
+  Lead:10, Qualified:25, Pursuing:40, 'Proposal Drafted':55,
+  Submitted:65, Awarded:100, Lost:0, 'No-Bid':0
+};
+
+// ============================================================
+// API — single fetch wrapper
+// ============================================================
+async function api(path, opts={}){
+  const url = BACKEND_URL + path;
+  const headers = {
+    'Content-Type':'application/json',
+    'Authorization':'Bearer '+BEARER_TOKEN,
+    'X-User': currentUser || ''
+  };
+  const ctrl = new AbortController();
+  const timeoutMs = opts.timeoutMs || 15000;
+  const t = setTimeout(()=>ctrl.abort(), timeoutMs);
+  try{
+    const resp = await fetch(url, {
+      method: opts.method || 'GET',
+      headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    const text = await resp.text();
+    let json;
+    try { json = JSON.parse(text); } catch { throw new Error('Bad JSON from '+path+': '+text.slice(0,200)); }
+    if(!resp.ok || !json.ok) throw new Error(json.error || ('HTTP '+resp.status));
+    return json.data;
+  }catch(e){
+    clearTimeout(t);
+    if(e.name === 'AbortError') throw new Error('Request timed out: '+path);
+    throw e;
+  }
+}
+
+// ============================================================
+// USER PICKER
+// ============================================================
+async function bootUserPicker(){
+  // Load pipeline once with a placeholder X-User just to get the user list.
+  // The mock accepts any X-User; in production, CF Access supplies identity.
+  currentUser = '__bootstrap__';
+  let data;
+  try { data = await api('/webhook/pipeline'); }
+  catch(e){
+    $('userPickErr').textContent = 'Backend unreachable: '+e.message;
+    toast('Backend unreachable: '+e.message, 'error', 8000);
+    return;
+  }
+  const select = $('userPickSelect');
+  const activeUsers = data.users.filter(u => u.active);
+  select.innerHTML = activeUsers.map(u => `<option value="${escHtml(u.email)}">${escHtml(u.displayName)} (${escHtml(u.email)})</option>`).join('');
+  // Pre-select stored user if any
+  const stored = localStorage.getItem('vt-user');
+  if(stored && activeUsers.find(u => u.email === stored)) select.value = stored;
+  $('userPickErr').textContent = '';
+}
+
+function applyUser(email){
+  currentUser = email;
+  safeLocalSet('vt-user', email);
+  const u = pipelineData.users.find(x=>x.email===email);
+  $('whoami').textContent = u ? `👤 ${u.displayName}` : `👤 ${email}`;
+}
+
+function changeUser(){
+  localStorage.removeItem('vt-user');
+  $('userPick').classList.remove('hide');
+  $('userPick').style.display = 'flex';
+  bootUserPicker();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function initApp(){
+  $('userPick').classList.add('hide');
+  setTimeout(()=>{ $('userPick').style.display = 'none'; }, 400);
+  $('topbar').style.display = 'flex';
+  $('tabs').style.display = 'flex';
+  $('content').style.display = 'block';
+  await loadPipeline();
+  setupTabs();
+  toast('Pipeline loaded', 'success');
+}
+
+async function loadPipeline(){
+  try{
+    pipelineData = await api('/webhook/pipeline');
+    applyUser(currentUser);
+    renderAll();
+  }catch(e){
+    toast('Failed to load pipeline: '+e.message, 'error', 8000);
+  }
+}
+
+function renderAll(){
+  renderFilters();
+  renderRfps();
+  renderTam();
+  renderCompetitors();
+  renderGlobal();
+  renderUnofficial();
+  updateStats();
+  initHuntGrid();
+  populateOwnerOptions();
+}
+
+function setupTabs(){
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      $('panel-'+t.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function updateStats(){
+  const rfps = pipelineData.rfps;
+  const active = rfps.filter(r=>r.status==='ACTIVE');
+  const critical = rfps.filter(r=>{const d=getDeadlineInfo(r.deadline); return d.days>=0 && d.days<30 && r.status==='ACTIVE'});
+  const actions = rfps.filter(r=>r.actionPlan);
+  const verified = rfps.filter(r=>r.verificationStatus==='VERIFIED');
+  const pipeline = rfps.reduce((s,r)=>s+(r.estimatedValue||0), 0);
+  $('statLive').textContent = active.length;
+  $('statCritical').textContent = critical.length;
+  $('statAction').textContent = actions.length;
+  $('statVerified').textContent = verified.length;
+  $('statPipeline').textContent = fmtMoney(pipeline);
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function renderFilters(){
+  const rfps = pipelineData.rfps;
+  const statuses = ['ALL','ACTIVE','CRITICAL','PLANNING','MONITORING','AWARDED'];
+  const counts = {ALL:rfps.length};
+  statuses.forEach(s=>{
+    if(s==='ALL') return;
+    if(s==='CRITICAL') counts[s] = rfps.filter(r=>{const d=getDeadlineInfo(r.deadline); return d.days>=0 && d.days<30 && r.status==='ACTIVE'}).length;
+    else counts[s] = rfps.filter(r=>r.status===s).length;
+  });
+  $('filterBar').innerHTML = statuses.map(s=>`<button class="filter-btn ${activeFilter===s?'active':''}" onclick="setFilter('${s}')">${s}<span class="cnt">${counts[s]||0}</span></button>`).join('');
+}
+function setFilter(f){ activeFilter = f; renderFilters(); renderRfps(); }
+
+// ============================================================
+// RFPs
+// ============================================================
+function renderRfps(){
+  let filtered = pipelineData.rfps.filter(r => r.status !== 'ARCHIVED');
+  if(activeFilter==='CRITICAL'){
+    filtered = filtered.filter(r=>{const d=getDeadlineInfo(r.deadline); return d.days>=0 && d.days<30 && r.status==='ACTIVE'});
+  } else if(activeFilter!=='ALL'){
+    filtered = filtered.filter(r=>r.status===activeFilter);
+  }
+
+  $('rfpList').innerHTML = filtered.map(r=>{
+    const dl = getDeadlineInfo(r.deadline);
+    const riskCls = r.riskScore>=80?'risk-high':r.riskScore>=60?'risk-med':'risk-low';
+    return `
+    <div class="rfp-card" id="rfp-${escHtml(r.id)}">
+      <div class="rfp-header" onclick="toggleRfpExpand('${escHtml(r.id)}')">
+        <span class="status-badge status-${escHtml(r.status)}">${escHtml(r.status)}</span>
+        <span class="stage-badge">${escHtml(r.pipelineStage)}</span>
+        <span class="rfp-title">${escHtml(r.jurisdiction)} — ${escHtml(r.type)}</span>
+        <div class="rfp-meta">
+          <span>${escHtml(r.level)} <span class="val">${escHtml(r.state)}</span></span>
+          <span>Value <span class="val">${fmtMoney(r.estimatedValue)}</span></span>
+          <span>Win <span class="val">${r.winProbability||0}%</span></span>
+          <span class="countdown ${dl.cls}">${escHtml(dl.text)}</span>
+          <div class="risk-badge ${riskCls}">${r.riskScore||0}</div>
+        </div>
+      </div>
+      <div class="rfp-expand" id="expand-${escHtml(r.id)}">
+        <div class="label">Description</div>
+        <p>${escHtml(r.description)}</p>
+        <div class="label">Source</div>
+        <p><a href="${escHtml(r.sourceUrl)}" target="_blank" rel="noopener">${escHtml(r.source)}</a></p>
+        ${r.rfpDirectUrl?`<div class="label">RFP Document</div><p><a href="${escHtml(r.rfpDirectUrl)}" target="_blank" rel="noopener">📄 Direct Link</a></p>`:''}
+        <div class="label">Verification</div>
+        <p>${escHtml(r.verificationStatus)} — ${escHtml(r.verificationNotes||'No notes')}</p>
+        <div class="label">Next Steps</div>
+        <p>${escHtml(r.nextSteps||'—')}</p>
+
+        <div class="inline-edit">
+          <div class="field"><label>Stage</label>
+            <select onchange="updateRfp('${escHtml(r.id)}',{pipelineStage:this.value})">
+              ${['Lead','Qualified','Pursuing','Proposal Drafted','Submitted','Awarded','Lost','No-Bid'].map(s=>`<option ${s===r.pipelineStage?'selected':''} value="${s}">${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Win Probability <span class="win-prob-display" id="wpd-${escHtml(r.id)}">${r.winProbability||0}%</span></label>
+            <input type="range" min="0" max="100" value="${r.winProbability||0}" oninput="document.getElementById('wpd-${escHtml(r.id)}').textContent=this.value+'%'" onchange="updateRfp('${escHtml(r.id)}',{winProbability:Number(this.value)})">
+          </div>
+          <div class="field"><label>Owner</label>
+            <select onchange="updateRfp('${escHtml(r.id)}',{owner:this.value})">
+              <option value="" ${!r.owner?'selected':''}>(unassigned)</option>
+              ${pipelineData.users.filter(u=>u.active).map(u=>`<option value="${escHtml(u.email)}" ${u.email===r.owner?'selected':''}>${escHtml(u.displayName)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select onchange="updateRfp('${escHtml(r.id)}',{status:this.value})">
+              ${['PLANNING','ACTIVE','CRITICAL','MONITORING','AWARDED','CLOSED'].map(s=>`<option ${s===r.status?'selected':''} value="${s}">${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="rfp-actions">
+          ${r.rfpDirectUrl?`<button class="btn btn-sm btn-blue" onclick="event.stopPropagation();viewPdf('${escHtml(r.rfpDirectUrl)}','${escHtml(r.jurisdiction)}')">📄 OPEN PDF</button>`:''}
+          <button class="btn btn-sm btn-purple" onclick="event.stopPropagation();verifyRfp('${escHtml(r.id)}')">✓ VERIFY</button>
+          <button class="btn btn-sm btn-yellow" onclick="event.stopPropagation();strategize('${escHtml(r.id)}')">🎯 ACTION PLAN</button>
+          <button class="btn btn-sm btn-green" onclick="event.stopPropagation();draftProposal('${escHtml(r.id)}')">📝 DRAFT PROPOSAL</button>
+          <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();editRfpModal('${escHtml(r.id)}')">✎ Edit</button>
+          <button class="btn btn-sm btn-red" onclick="event.stopPropagation();deleteRfp('${escHtml(r.id)}')">🗑 Archive</button>
+          <a href="${escHtml(r.sourceUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline">↗ Portal</a>
+        </div>
+
+        <div id="ai-${escHtml(r.id)}">${r.aiIntel?renderAi(r.aiIntel,'Verification'):''}${r.actionPlan?renderAi(r.actionPlan,'🎯 Pursuit Strategy'):''}</div>
+        <div id="proposal-${escHtml(r.id)}">${r.draftProposal?renderProposal(r.draftProposal):''}</div>
+
+        <div class="activity-log">
+          <h4>Activity Log</h4>
+          <div id="activities-${escHtml(r.id)}">${renderActivities(r.id)}</div>
+          <div class="activity-add">
+            <select id="actype-${escHtml(r.id)}">
+              <option value="note">Note</option>
+              <option value="call">Call</option>
+              <option value="meeting">Meeting</option>
+              <option value="email">Email</option>
+            </select>
+            <input id="acontent-${escHtml(r.id)}" placeholder="What happened?">
+            <button class="btn btn-sm btn-green" onclick="addActivity('${escHtml(r.id)}')">+ Log</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty-state"><h3>No RFPs match this filter</h3></div>';
+}
+
+function renderAi(text, title){
+  return `<div class="ai-panel"><div class="section-title">${escHtml(title)}</div><p>${escHtml(text).replace(/\n/g,'<br>')}</p></div>`;
+}
+function renderProposal(text){
+  const html = escHtml(text).replace(/\n/g,'<br>')
+    .replace(/\[HUMAN INPUT NEEDED\]/g,'<span style="background:var(--yellow);color:#000;padding:1px 4px;border-radius:2px;font-size:9px;font-weight:700">[HUMAN INPUT NEEDED]</span>')
+    .replace(/\[ASSUMPTION\]/g,'<span style="background:var(--purple);color:#fff;padding:1px 4px;border-radius:2px;font-size:9px;font-weight:700">[ASSUMPTION]</span>');
+  return `<div class="proposal-panel">
+    <div class="proposal-warn">⚠️ DRAFT PROPOSAL — FOR INTERNAL REVIEW ONLY — NOT SUBMITTED</div>
+    <p>${html}</p>
+    <div class="proposal-warn">⚠️ Review all [HUMAN INPUT NEEDED] sections before use.</div>
+  </div>`;
+}
+
+function renderActivities(rfpId){
+  const acts = pipelineData.activities.filter(a=>a.rfpId===rfpId).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  if(!acts.length) return '<p style="color:var(--text4);font-size:10px">No activity yet.</p>';
+  return acts.map(a=>{
+    const t = new Date(a.timestamp).toLocaleString();
+    return `<div class="activity-row">
+      <span class="a-type ${escHtml(a.type)}">${escHtml(a.type)}</span>
+      <span class="a-time">${escHtml(t)}</span>
+      <span class="a-author">${escHtml(a.author||'system')}</span>
+      <span class="a-content">${escHtml(a.content)}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleRfpExpand(id){ $('expand-'+id).classList.toggle('show'); }
+
+async function updateRfp(id, patch){
+  // Stage change without an explicit winProbability → snap to the stage default
+  if(patch.pipelineStage && !('winProbability' in patch)){
+    patch.winProbability = STAGE_DEFAULTS[patch.pipelineStage] ?? 10;
+  }
+  try{
+    const updated = await api('/webhook/rfp/'+id, {method:'PATCH', body:patch});
+    const i = pipelineData.rfps.findIndex(r=>r.id===id);
+    if(i>=0) pipelineData.rfps[i] = updated;
+    await loadPipeline(); // refresh activities (server may have logged stage_change)
+    toast('Saved', 'success', 1500);
+  }catch(e){
+    toast('Update failed: '+e.message, 'error');
+  }
+}
+
+async function deleteRfp(id){
+  if(!confirm('Archive this RFP? It will be hidden but not deleted.')) return;
+  try{
+    await api('/webhook/rfp/'+id, {method:'DELETE'});
+    toast('Archived', 'success');
+    await loadPipeline();
+  }catch(e){ toast('Archive failed: '+e.message, 'error'); }
+}
+
+async function addActivity(rfpId){
+  const type = $('actype-'+rfpId).value;
+  const content = $('acontent-'+rfpId).value.trim();
+  if(!content){ toast('Enter activity content first', 'warn'); return; }
+  try{
+    await api('/webhook/rfp/'+rfpId+'/activity', {method:'POST', body:{type,content}});
+    $('acontent-'+rfpId).value = '';
+    await loadPipeline();
+    toast('Activity logged', 'success', 1500);
+    // Re-expand the RFP we were just in
+    setTimeout(()=>$('expand-'+rfpId)?.classList.add('show'), 50);
+  }catch(e){ toast('Log failed: '+e.message, 'error'); }
+}
+
+// ============================================================
+// ADD/EDIT RFP MODAL
+// ============================================================
+function populateOwnerOptions(){
+  const sel = $('f-owner');
+  sel.innerHTML = '<option value="">(unassigned)</option>' +
+    pipelineData.users.filter(u=>u.active).map(u=>`<option value="${escHtml(u.email)}">${escHtml(u.displayName)}</option>`).join('');
+}
+
+function addRfpModal(){
+  editingRfpId = null;
+  $('rfpModalTitle').textContent = '+ Add RFP';
+  ['jurisdiction','state','type','deadline','source','sourceUrl','rfpDirectUrl','description','nextSteps'].forEach(k=>$('f-'+k).value='');
+  $('f-value').value = '';
+  $('f-prob').value = '10';
+  $('f-level').value = 'State';
+  $('f-status').value = 'PLANNING';
+  $('f-stage').value = 'Lead';
+  $('f-owner').value = currentUser || '';
+  $('rfpModal').classList.add('show');
+}
+
+function editRfpModal(id){
+  const r = pipelineData.rfps.find(x=>x.id===id);
+  if(!r) return;
+  editingRfpId = id;
+  $('rfpModalTitle').textContent = '✎ Edit RFP — ' + r.jurisdiction;
+  $('f-jurisdiction').value = r.jurisdiction || '';
+  $('f-state').value = r.state || '';
+  $('f-level').value = r.level || 'State';
+  $('f-type').value = r.type || '';
+  $('f-status').value = r.status || 'PLANNING';
+  $('f-stage').value = r.pipelineStage || 'Lead';
+  $('f-deadline').value = r.deadline || '';
+  $('f-value').value = r.estimatedValue ?? '';
+  $('f-prob').value = r.winProbability ?? 10;
+  $('f-owner').value = r.owner || '';
+  $('f-source').value = r.source || '';
+  $('f-sourceUrl').value = r.sourceUrl || '';
+  $('f-rfpDirectUrl').value = r.rfpDirectUrl || '';
+  $('f-description').value = r.description || '';
+  $('f-nextSteps').value = r.nextSteps || '';
+  $('rfpModal').classList.add('show');
+}
+
+function closeRfpModal(){ $('rfpModal').classList.remove('show'); editingRfpId = null; }
+
+async function saveRfpModal(){
+  const body = {
+    jurisdiction: $('f-jurisdiction').value.trim(),
+    state: $('f-state').value.trim().toUpperCase(),
+    level: $('f-level').value,
+    type: $('f-type').value.trim(),
+    status: $('f-status').value,
+    pipelineStage: $('f-stage').value,
+    deadline: $('f-deadline').value.trim() || null,
+    estimatedValue: $('f-value').value ? Number($('f-value').value) : null,
+    winProbability: Number($('f-prob').value)||0,
+    owner: $('f-owner').value,
+    source: $('f-source').value.trim(),
+    sourceUrl: $('f-sourceUrl').value.trim(),
+    rfpDirectUrl: $('f-rfpDirectUrl').value.trim() || null,
+    description: $('f-description').value.trim(),
+    nextSteps: $('f-nextSteps').value.trim()
+  };
+  if(!body.jurisdiction || !body.state || !body.level || !body.type || !body.source){
+    toast('Required: jurisdiction, state, level, type, source', 'warn'); return;
+  }
+  try{
+    if(editingRfpId){
+      await api('/webhook/rfp/'+editingRfpId, {method:'PATCH', body});
+      toast('RFP updated', 'success');
+    } else {
+      await api('/webhook/rfp', {method:'POST', body});
+      toast('RFP created', 'success');
+    }
+    closeRfpModal();
+    await loadPipeline();
+  }catch(e){ toast('Save failed: '+e.message, 'error'); }
+}
+
+// ============================================================
+// AI ENDPOINTS
+// ============================================================
+async function verifyRfp(id){
+  const el = $('ai-'+id);
+  el.innerHTML = '<div class="ai-panel"><span class="spinner"></span> Verifying current status via AI...</div>';
+  try{
+    const data = await api('/webhook/verify/'+id, {method:'POST', timeoutMs:60000});
+    const i = pipelineData.rfps.findIndex(r=>r.id===id);
+    if(i>=0){
+      pipelineData.rfps[i].aiIntel = data.aiIntel;
+      pipelineData.rfps[i].verificationStatus = data.verificationStatus;
+      pipelineData.rfps[i].lastVerified = data.lastVerified;
+    }
+    el.innerHTML = renderAi(data.aiIntel, 'Verification Results');
+    toast('Verified', 'success');
+    updateStats();
+  }catch(e){
+    el.innerHTML = `<div class="ai-panel"><p style="color:var(--red)">Verification failed: ${escHtml(e.message)}</p></div>`;
+    toast('Verify failed', 'error');
+  }
+}
+
+async function strategize(id){
+  const el = $('ai-'+id);
+  el.innerHTML += '<div class="ai-panel"><span class="spinner"></span> Generating pursuit strategy...</div>';
+  try{
+    const data = await api('/webhook/strategy/'+id, {method:'POST', timeoutMs:60000});
+    const i = pipelineData.rfps.findIndex(r=>r.id===id);
+    if(i>=0) pipelineData.rfps[i].actionPlan = data.actionPlan;
+    el.innerHTML = (pipelineData.rfps[i]?.aiIntel?renderAi(pipelineData.rfps[i].aiIntel,'Verification'):'') + renderAi(data.actionPlan, '🎯 Pursuit Strategy');
+    toast('Strategy generated', 'success');
+    updateStats();
+  }catch(e){ toast('Strategy failed: '+e.message, 'error'); }
+}
+
+async function draftProposal(id){
+  const el = $('proposal-'+id);
+  el.innerHTML = '<div class="proposal-panel"><span class="spinner"></span> Drafting proposal framework — this will NOT be submitted automatically...</div>';
+  try{
+    const data = await api('/webhook/proposal/'+id, {method:'POST', timeoutMs:60000});
+    const i = pipelineData.rfps.findIndex(r=>r.id===id);
+    if(i>=0) pipelineData.rfps[i].draftProposal = data.draftProposal;
+    el.innerHTML = renderProposal(data.draftProposal);
+    toast('Proposal drafted', 'success');
+  }catch(e){
+    el.innerHTML = `<div class="proposal-panel"><p style="color:var(--red)">Proposal generation failed: ${escHtml(e.message)}</p></div>`;
+    toast('Proposal failed', 'error');
+  }
+}
+
+async function verifyAll(){
+  const active = pipelineData.rfps.filter(r=>r.status==='ACTIVE');
+  toast(`Verifying ${active.length} active RFPs…`, 'info');
+  for(const r of active){
+    await verifyRfp(r.id);
+    await new Promise(res=>setTimeout(res,500));
+  }
+  toast('Verify all complete', 'success');
+}
+
+// ============================================================
+// DAILY HUNT
+// ============================================================
+const HUNT_LABELS = [
+  'SAM.gov Federal RFPs',
+  'Swing State RFPs',
+  'Election Tech + Cybersecurity',
+  'BidNet + Procurement Portals',
+  'Pre-solicitations + RFIs + Grants'
+];
+
+function initHuntGrid(){
+  $('huntGrid').innerHTML = HUNT_LABELS.map((label,i)=>`
+    <div class="hunt-row">
+      <span class="q-label">${escHtml(label)}</span>
+      <span class="hunt-status waiting" id="hunt-status-${i}">waiting</span>
+    </div>
+  `).join('');
+  $('huntProgress').style.width = '0%';
+}
+
+async function runHunt(){
+  if(huntRunning) return;
+  huntRunning = true;
+  $('huntBtn').disabled = true;
+  $('huntBtn').textContent = '⚡ HUNTING...';
+  HUNT_LABELS.forEach((_,i)=>{ const s=$('hunt-status-'+i); s.className='hunt-status searching'; s.textContent='searching...' });
+  $('huntProgress').style.width = '10%';
+
+  try{
+    const data = await api('/webhook/hunt', {method:'POST', timeoutMs:120000});
+    huntResults = data.results || [];
+    (data.queryStatuses||[]).forEach((q,i)=>{
+      const s = $('hunt-status-'+i); if(!s) return;
+      s.className = 'hunt-status ' + (q.status==='done' ? (q.count>0?'done':'empty') : 'error');
+      s.textContent = q.status==='done' ? (q.count+' found') : (q.status||'error');
+    });
+    $('huntProgress').style.width = '100%';
+    renderHuntResults();
+    toast(`Hunt: ${huntResults.length} opportunities`, 'success');
+  }catch(e){
+    HUNT_LABELS.forEach((_,i)=>{ const s=$('hunt-status-'+i); s.className='hunt-status error'; s.textContent='error' });
+    toast('Hunt failed: '+e.message, 'error', 8000);
+  } finally {
+    huntRunning = false;
+    $('huntBtn').disabled = false;
+    $('huntBtn').textContent = '⚡ RUN HUNT';
+  }
+}
+
+function renderHuntResults(){
+  if(!huntResults.length){
+    $('huntResults').innerHTML = `<div class="empty-state"><h3>No current open RFPs matched</h3><p style="color:var(--text3);font-size:11px">Try again tomorrow — election procurement is cyclical.</p></div>`;
+    return;
+  }
+  $('huntResults').innerHTML = `<h3 style="color:var(--text2);margin-bottom:12px">${huntResults.length} Live Opportunities Found</h3>` +
+    huntResults.map((r,i)=>{
+      const dl = r.deadline?getDeadlineInfo(r.deadline):{text:'TBD',cls:'countdown-ok'};
+      return `
+      <div class="hunt-card">
+        <div class="hunt-card-top">
+          <span class="type-badge">${escHtml(r.type||'RFP')}</span>
+          <span class="level-badge">${escHtml(r.level||'—')}</span>
+          <span class="level-badge">${escHtml(r.state||'—')}</span>
+          ${r.estimatedValue?`<span class="level-badge" style="color:var(--green)">${fmtMoney(r.estimatedValue)}</span>`:''}
+          ${r.deadline?`<span class="countdown ${dl.cls}">${escHtml(dl.text)}</span>`:''}
+        </div>
+        <h3>${escHtml(r.title||'Untitled')}</h3>
+        <div class="agency">${escHtml(r.agency||'Unknown Agency')}</div>
+        <div class="hunt-meta">
+          ${r.deadline?`<span>Deadline: <span class="val">${escHtml(r.deadline)}</span></span>`:''}
+          ${r.solicitationNumber?`<span>Sol#: <span class="val">${escHtml(r.solicitationNumber)}</span></span>`:''}
+        </div>
+        <div class="hunt-card-actions">
+          ${r.pdfUrl?`<button class="btn btn-sm btn-blue" onclick="viewPdf('${escHtml(r.pdfUrl)}','${escHtml(r.title||'')}')">📄 VIEW PDF</button>`:''}
+          ${r.sourceUrl?`<a href="${escHtml(r.sourceUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline">↗ Open</a>`:''}
+          <button class="btn btn-sm btn-green" onclick="addHuntToTracker(${i})">+ Tracker</button>
+        </div>
+        <div class="hunt-details show">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Summary</div>
+          <p style="color:var(--text2);font-size:11px;line-height:1.6">${escHtml(r.summary||'No summary available')}</p>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+async function addHuntToTracker(i){
+  const r = huntResults[i]; if(!r) return;
+  const body = {
+    jurisdiction: r.agency || r.title || 'Unknown',
+    state: r.state || 'XX',
+    level: r.level || 'State',
+    type: r.type || 'RFP',
+    status: 'ACTIVE',
+    pipelineStage: 'Lead',
+    deadline: r.deadline || null,
+    estimatedValue: r.estimatedValue || null,
+    winProbability: 10,
+    owner: currentUser || '',
+    source: r.agency || 'Daily Hunt',
+    sourceUrl: r.sourceUrl || '',
+    rfpDirectUrl: r.pdfUrl || null,
+    description: r.summary || r.title || '',
+    nextSteps: 'Review requirements and assess fit',
+    searchTerm: r.title || ''
+  };
+  try{
+    await api('/webhook/rfp', {method:'POST', body});
+    toast('Added to tracker: '+body.jurisdiction, 'success');
+    await loadPipeline();
+  }catch(e){ toast('Add failed: '+e.message, 'error'); }
+}
+
+async function scanNewRfps(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('[data-tab="hunt"]').classList.add('active');
+  $('panel-hunt').classList.add('active');
+  runHunt();
+}
+
+// ============================================================
+// COMPETITORS
+// ============================================================
+function renderCompetitors(){
+  const competitors = pipelineData.competitors || [];
+  $('compList').innerHTML = competitors.map(c=>`
+    <div class="comp-card">
+      <div class="comp-header" onclick="this.nextElementSibling.classList.toggle('show')">
+        <span class="status-badge status-${c.threatLevel==='LOW'?'MONITORING':c.threatLevel==='MEDIUM'?'PLANNING':'CRITICAL'}">${escHtml(c.threatLevel)}</span>
+        <span class="comp-name threat-${escHtml(c.threatLevel)}">${escHtml(c.name)}</span>
+        <div class="rfp-meta">
+          <span>Share <span class="val">${c.marketShare||0}%</span></span>
+          <span>Revenue <span class="val">${fmtMoney(c.revenueEst)}</span></span>
+          <span>Contracts <span class="val">${c.contractsWon||0}</span></span>
+          <span>${escHtml(c.hq||'')}</span>
+        </div>
+      </div>
+      <div class="comp-expand">
+        <div class="comp-grid">
+          <div class="comp-section">
+            <h4>Overview</h4>
+            <p><strong>Segment:</strong> ${escHtml(c.primarySegment||'')}</p>
+            <p><strong>Founded:</strong> ${escHtml(c.founded||'')} | <strong>Employees:</strong> ${escHtml(c.employees||'')}</p>
+            <h4 style="margin-top:12px">Technology</h4>
+            <ul>${(c.technology||[]).map(t=>`<li>${escHtml(t)}</li>`).join('')}</ul>
+            <h4 style="margin-top:12px">Key Weakness</h4>
+            <p style="color:var(--yellow)">${escHtml(c.keyWeakness||'')}</p>
+          </div>
+          <div class="comp-section">
+            <h4>Venatrust Differentiators</h4>
+            <ul>${(c.differentiatorVs||[]).map(d=>`<li style="color:var(--green)">${escHtml(d)}</li>`).join('')}</ul>
+            <h4 style="margin-top:12px">Vulnerabilities</h4>
+            <ul>${(c.vulnerabilities||[]).map(v=>`<li style="color:var(--red)">${escHtml(v)}</li>`).join('')}</ul>
+            <h4 style="margin-top:12px">Major Contracts</h4>
+            <ul>${(c.majorContracts||[]).map(mc=>`<li>${escHtml(mc.jurisdiction)} — ${escHtml(mc.value)} (${escHtml(mc.year)}, exp ${escHtml(mc.expiry)})</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-sm btn-purple" onclick="verifyCompetitor('${escHtml(c.id)}')">🔍 VERIFY</button>
+        </div>
+        <div id="comp-ai-${escHtml(c.id)}">${c.aiIntel?renderAi(c.aiIntel,'Updated Intelligence'):''}</div>
+      </div>
+    </div>`).join('');
+}
+
+async function verifyCompetitor(id){
+  const el = $('comp-ai-'+id);
+  el.innerHTML = '<div class="ai-panel"><span class="spinner"></span> Verifying competitor intelligence...</div>';
+  try{
+    const data = await api('/webhook/competitor/'+id+'/verify', {method:'POST', timeoutMs:60000});
+    const c = pipelineData.competitors.find(x=>x.id===id);
+    if(c){ c.aiIntel = data.aiIntel; c.verificationStatus = data.verificationStatus; c.lastVerified = data.lastVerified; }
+    el.innerHTML = renderAi(data.aiIntel, 'Updated Intelligence');
+    toast('Competitor verified', 'success');
+  }catch(e){
+    el.innerHTML = `<div class="ai-panel"><p style="color:var(--red)">Failed: ${escHtml(e.message)}</p></div>`;
+    toast('Verify failed', 'error');
+  }
+}
+
+async function verifyAllCompetitors(){
+  for(const c of pipelineData.competitors){
+    await verifyCompetitor(c.id);
+    await new Promise(res=>setTimeout(res,300));
+  }
+}
+
+// ============================================================
+// TAM, GLOBAL, UNOFFICIAL
+// ============================================================
+function renderTam(){
+  const segs = pipelineData.tamSegments || [];
+  const total = segs.reduce((s,x)=>s+x.value, 0);
+  $('tamTotal').textContent = fmtMoney(total);
+  const maxVal = Math.max(1, ...segs.map(s=>s.value));
+  $('tamGrid').innerHTML = segs.map(s=>`
+    <div class="tam-card">
+      <h3>${escHtml(s.name)}</h3>
+      <div class="tam-val">${fmtMoney(s.value)}</div>
+      <div class="tam-pct">${s.pct}% of total pipeline</div>
+      <div class="tam-bar"><div class="tam-bar-fill" style="width:${(s.value/maxVal*100)}%"></div></div>
+    </div>`).join('') + `
+    <div class="tam-card" style="grid-column:1/-1;border-color:var(--green)">
+      <h3 style="color:var(--green)">Venatrust Target Segments</h3>
+      <p style="color:var(--text2);font-size:11px;line-height:1.7">
+        Primary: <span style="color:var(--green)">Election Management Systems</span> | <span style="color:var(--green)">Voter Registration Systems</span> | <span style="color:var(--green)">Election Cybersecurity</span><br>
+        Secondary: <span style="color:var(--blue)">Election Night Reporting</span> | <span style="color:var(--blue)">Audit & Compliance</span><br>
+        Differentiator: <span style="color:var(--yellow)">Voter Trust & Election Confidence Technology</span> — unique positioning in market
+      </p>
+    </div>`;
+}
+
+function renderGlobal(){
+  const arr = pipelineData.globalRfps || [];
+  $('globalList').innerHTML = arr.map(g=>{
+    const dl = g.deadline?getDeadlineInfo(g.deadline):{text:'TBD',cls:'countdown-ok'};
+    return `
+    <div class="global-card">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <span class="country-badge">${escHtml(g.country)}</span>
+        <span class="status-badge status-${escHtml(g.status)}">${escHtml(g.status)}</span>
+        <span class="countdown ${dl.cls}">${escHtml(dl.text)}</span>
+        <span style="color:var(--green);font-weight:700;margin-left:auto">${fmtMoney(g.value)}</span>
+      </div>
+      <h3>${escHtml(g.title)}</h3>
+      <p style="color:var(--text3);font-size:11px;margin-top:4px">${escHtml(g.agency)}</p>
+      <p style="color:var(--text2);font-size:11px;margin-top:8px;line-height:1.6">${escHtml(g.description)}</p>
+    </div>`;
+  }).join('');
+}
+
+function renderUnofficial(){
+  const arr = pipelineData.unofficial || [];
+  $('unofficialList').innerHTML = arr.map(u=>{
+    const signals = {Budget:'tag-green',Conference:'tag-blue',FOIA:'tag-purple',News:'tag-yellow',Audit:'tag-red'};
+    return `
+    <div class="prospect-card">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <span class="tag ${signals[u.signal]||'tag-blue'}">${escHtml(u.signal)}</span>
+        <span style="color:var(--text3);font-size:10px">${escHtml(u.state)}</span>
+        <span style="color:var(--green);font-weight:700;margin-left:auto">${fmtMoney(u.value)}</span>
+        <span style="color:var(--text3);font-size:10px">${escHtml(u.timeline)}</span>
+      </div>
+      <h3>${escHtml(u.title)}</h3>
+      <p class="prospect-source">${escHtml(u.source)}</p>
+      <p style="color:var(--text2);font-size:11px;margin-top:8px;line-height:1.6">${escHtml(u.description)}</p>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// PDF VIEWER (uses /webhook/pdf-proxy)
+// ============================================================
+let pdfjsLoaded = false;
+async function loadPdfJs(){
+  if(pdfjsLoaded) return;
+  return new Promise((resolve,reject)=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = ()=>{
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLoaded = true; resolve();
+    };
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function viewPdf(url, title){
+  const modal = $('pdfModal');
+  modal.classList.add('show');
+  $('pdfModalTitle').textContent = title || 'PDF Viewer';
+  $('pdfDownload').href = url;
+  $('pdfPages').innerHTML = '<div style="text-align:center;padding:40px"><span class="spinner"></span> Loading PDF...</div>';
+  try{
+    await loadPdfJs();
+    const proxyUrl = BACKEND_URL + '/webhook/pdf-proxy?url=' + encodeURIComponent(url);
+    const pdf = await pdfjsLib.getDocument(proxyUrl).promise;
+    $('pdfPages').innerHTML = '<p style="color:var(--text3);font-size:10px;margin-bottom:12px">'+pdf.numPages+' pages</p>';
+    for(let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({scale:1.5});
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+      $('pdfPages').appendChild(canvas);
+    }
+  }catch(e){
+    $('pdfPages').innerHTML = `<div style="text-align:center;padding:40px">
+      <p style="color:var(--red);margin-bottom:16px">Could not load PDF inline: ${escHtml(e.message)}</p>
+      <a href="${escHtml(url)}" target="_blank" rel="noopener" class="btn btn-blue">⬇ Download PDF</a>
+    </div>`;
+  }
+}
+function closePdf(){ $('pdfModal').classList.remove('show') }
+
+// ============================================================
+// BOOT
+// ============================================================
+$('userPickBtn').addEventListener('click', ()=>{
+  const sel = $('userPickSelect');
+  const email = sel.value;
+  if(!email){ $('userPickErr').textContent = 'Pick a user first'; return; }
+  currentUser = email;
+  safeLocalSet('vt-user', email);
+  initApp();
+});
+
+(async function boot(){
+  await bootUserPicker();
+  // If a stored user is already valid, skip the picker
+  const stored = localStorage.getItem('vt-user');
+  if(stored){
+    const opt = $('userPickSelect').querySelector(`option[value="${stored}"]`);
+    if(opt){ currentUser = stored; initApp(); }
+  }
+})();
+</script>
+</body>
+</html>
