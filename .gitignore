@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.vercel
+dist/
+build/
+coverage/
+*.swp
+*.swo
+.idea/
+.vscode/
+seed.json
+!mock-server/seed.json

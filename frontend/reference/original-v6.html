@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venatrust — Election Security Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0f1e;--bg2:#0d1525;--bg3:#111927;--bg4:#1a2332;
+--green:#00FF94;--blue:#00B4FF;--yellow:#FFB800;--red:#ff4545;--purple:#b450ff;--orange:#ff8c00;
+--text1:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--text4:#475569;
+--font:'JetBrains Mono','Fira Mono','Courier New',monospace;
+--border:#1e293b;--glow:0 0 20px rgba(0,255,148,.15);
+}
+html,body{height:100%;background:var(--bg);color:var(--text1);font-family:var(--font);font-size:13px;overflow-x:hidden}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none}
+input{font-family:var(--font);outline:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--text4);border-radius:3px}
+
+/* PASSWORD GATE */
+#gate{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .6s}
+#gate.hide{opacity:0;pointer-events:none}
+#gate h1{font-size:20px;color:var(--green);margin-bottom:6px;letter-spacing:2px}
+#gate p{color:var(--text3);font-size:11px;margin-bottom:24px}
+#gate input{background:var(--bg3);border:1px solid var(--border);color:var(--text1);padding:10px 16px;width:300px;border-radius:4px;font-size:13px;text-align:center}
+#gate input:focus{border-color:var(--green)}
+#gate .err{color:var(--red);font-size:11px;margin-top:8px;min-height:16px}
+#gate .logo{font-size:32px;margin-bottom:16px;color:var(--green);letter-spacing:4px;font-weight:700}
+
+/* TOP BAR */
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top-brand{color:var(--green);font-weight:700;font-size:14px;letter-spacing:1px;white-space:nowrap}
+.top-brand span{color:var(--text3);font-weight:400;font-size:11px;margin-left:8px}
+.top-stats{display:flex;gap:12px;margin-left:auto}
+.top-stat{text-align:center;padding:2px 10px;border-left:1px solid var(--border)}
+.top-stat .val{font-size:16px;font-weight:700;color:var(--green)}
+.top-stat .lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600;transition:all .2s}
+.btn-green{background:var(--green);color:#000}.btn-green:hover{box-shadow:var(--glow)}
+.btn-blue{background:var(--blue);color:#000}.btn-blue:hover{opacity:.9}
+.btn-purple{background:var(--purple);color:#fff}.btn-purple:hover{opacity:.9}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--text2)}
+.btn-red{background:var(--red);color:#fff}
+.btn-yellow{background:var(--yellow);color:#000}
+.btn-sm{padding:4px 8px;font-size:10px}
+
+/* API KEY BANNER */
+#keyBanner{display:none;background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 20px}
+#keyBanner.show{display:block}
+#keyBanner label{color:var(--text3);font-size:10px;margin-right:8px}
+#keyBanner input{background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:4px 8px;width:400px;border-radius:3px;font-size:11px;margin-right:12px}
+.key-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.key-row:last-child{margin-bottom:0}
+.key-status{font-size:10px}
+.key-ok{color:var(--green)}
+.key-missing{color:var(--red)}
+
+/* TABS */
+#tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:10px 18px;color:var(--text3);font-size:11px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;text-transform:uppercase;letter-spacing:1px}
+.tab:hover{color:var(--text1);background:var(--bg3)}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.tab .badge{background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;margin-left:6px}
+
+/* MAIN CONTENT */
+#content{padding:20px;max-width:1400px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border-radius:20px;font-size:10px;font-weight:600;background:var(--bg3);color:var(--text3);border:1px solid var(--border);cursor:pointer;transition:all .2s;text-transform:uppercase}
+.filter-btn:hover{color:var(--text1)}
+.filter-btn.active{background:var(--green);color:#000;border-color:var(--green)}
+.filter-btn .cnt{margin-left:4px;opacity:.7}
+
+/* RFP TABLE */
+.rfp-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;overflow:hidden;transition:border-color .2s}
+.rfp-card:hover{border-color:var(--text4)}
+.rfp-header{display:flex;align-items:center;padding:12px 16px;gap:12px;cursor:pointer;flex-wrap:wrap}
+.rfp-header:hover{background:var(--bg3)}
+.status-badge{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.status-ACTIVE{background:rgba(0,255,148,.15);color:var(--green)}
+.status-CRITICAL{background:rgba(255,69,69,.15);color:var(--red)}
+.status-PLANNING{background:rgba(255,184,0,.15);color:var(--yellow)}
+.status-MONITORING{background:rgba(0,180,255,.15);color:var(--blue)}
+.status-AWARDED{background:rgba(100,116,139,.15);color:var(--text3)}
+.status-CLOSED{background:rgba(71,85,105,.15);color:var(--text4)}
+.rfp-title{flex:1;font-weight:600;color:var(--text1);font-size:12px;min-width:200px}
+.rfp-meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.rfp-meta span{font-size:10px;color:var(--text3)}
+.rfp-meta .val{color:var(--text1);font-weight:600}
+.risk-badge{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.risk-high{background:rgba(0,255,148,.15);color:var(--green)}
+.risk-med{background:rgba(255,184,0,.15);color:var(--yellow)}
+.risk-low{background:rgba(255,69,69,.15);color:var(--red)}
+.rfp-expand{display:none;padding:16px;background:var(--bg3);border-top:1px solid var(--border)}
+.rfp-expand.show{display:block}
+.rfp-expand p{margin-bottom:8px;color:var(--text2);font-size:11px;line-height:1.6}
+.rfp-expand .label{color:var(--text3);font-size:10px;text-transform:uppercase;margin-bottom:2px}
+.rfp-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.countdown{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px}
+.countdown-urgent{background:rgba(255,69,69,.15);color:var(--red)}
+.countdown-soon{background:rgba(255,184,0,.15);color:var(--yellow)}
+.countdown-ok{background:rgba(0,255,148,.15);color:var(--green)}
+.countdown-past{background:rgba(100,116,139,.15);color:var(--text4)}
+
+/* AI PANELS */
+.ai-panel{background:var(--bg);border:1px solid var(--purple);border-radius:6px;padding:16px;margin-top:12px;position:relative}
+.ai-panel::before{content:'AI';position:absolute;top:-8px;left:12px;background:var(--purple);color:#fff;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700}
+.ai-panel p{color:var(--text2);font-size:11px;line-height:1.7;margin-bottom:6px}
+.ai-panel .section-title{color:var(--purple);font-size:10px;font-weight:700;text-transform:uppercase;margin:12px 0 4px;letter-spacing:1px}
+
+/* PROPOSAL PANEL */
+.proposal-panel{background:var(--bg);border:2px solid var(--green);border-radius:6px;padding:20px;margin-top:12px;position:relative}
+.proposal-panel::before{content:'📝 DRAFT PROPOSAL — REVIEW REQUIRED';position:absolute;top:-10px;left:12px;background:var(--green);color:#000;font-size:9px;padding:2px 8px;border-radius:3px;font-weight:700}
+.proposal-panel h4{color:var(--green);margin:12px 0 6px;font-size:12px}
+.proposal-panel p,.proposal-panel li{color:var(--text2);font-size:11px;line-height:1.7}
+.proposal-panel ul{margin-left:16px;margin-bottom:8px}
+.proposal-warn{background:rgba(255,184,0,.1);border:1px solid var(--yellow);border-radius:4px;padding:8px 12px;margin-top:12px;color:var(--yellow);font-size:10px;font-weight:600}
+
+/* DAILY HUNT */
+.hunt-header{text-align:center;margin-bottom:24px}
+.hunt-header h2{color:var(--green);font-size:18px;margin-bottom:4px}
+.hunt-header p{color:var(--text3);font-size:11px}
+.hunt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;max-width:800px;margin-left:auto;margin-right:auto}
+.hunt-row{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.hunt-row .q-label{color:var(--text2);font-weight:600}
+.hunt-status{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase}
+.hunt-status.waiting{background:var(--bg3);color:var(--text4)}
+.hunt-status.searching{background:rgba(0,180,255,.15);color:var(--blue);animation:pulse 1s infinite}
+.hunt-status.done{background:rgba(0,255,148,.15);color:var(--green)}
+.hunt-status.error{background:rgba(255,69,69,.15);color:var(--red)}
+.hunt-status.empty{background:rgba(255,184,0,.15);color:var(--yellow)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hunt-progress{max-width:800px;margin:0 auto 24px;background:var(--bg3);border-radius:4px;height:6px;overflow:hidden}
+.hunt-progress-bar{height:100%;background:var(--green);transition:width .5s;border-radius:4px;width:0}
+.hunt-results{display:grid;gap:12px}
+.hunt-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px;transition:border-color .2s}
+.hunt-card:hover{border-color:var(--blue)}
+.hunt-card-top{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap}
+.hunt-card .type-badge{padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700;background:rgba(0,180,255,.15);color:var(--blue)}
+.hunt-card .level-badge{padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600;background:var(--bg3);color:var(--text3)}
+.hunt-card h3{font-size:13px;color:var(--text1);margin-bottom:6px}
+.hunt-card .agency{color:var(--text3);font-size:11px;margin-bottom:8px}
+.hunt-card .hunt-meta{display:flex;gap:16px;font-size:10px;color:var(--text3);margin-bottom:10px;flex-wrap:wrap}
+.hunt-card .hunt-meta .val{color:var(--text1);font-weight:600}
+.hunt-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+.hunt-details{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.hunt-details.show{display:block}
+.hunt-details p{color:var(--text2);font-size:11px;line-height:1.6;margin-bottom:6px}
+.hunt-cache-note{text-align:center;color:var(--text4);font-size:10px;margin-bottom:12px}
+
+/* COMPETITORS */
+.comp-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;margin-bottom:10px;overflow:hidden}
+.comp-header{display:flex;align-items:center;padding:14px 16px;gap:12px;cursor:pointer;flex-wrap:wrap}
+.comp-header:hover{background:var(--bg3)}
+.comp-name{font-weight:700;font-size:13px;flex:1;min-width:150px}
+.threat-CRITICAL{color:var(--red)}
+.threat-HIGH{color:var(--orange)}
+.threat-MEDIUM{color:var(--yellow)}
+.threat-LOW{color:var(--green)}
+.comp-expand{display:none;padding:16px;background:var(--bg3);border-top:1px solid var(--border)}
+.comp-expand.show{display:block}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.comp-section h4{color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.comp-section p,.comp-section li{color:var(--text2);font-size:11px;line-height:1.6}
+.comp-section ul{margin-left:14px}
+
+/* TAM */
+.tam-header{text-align:center;margin-bottom:24px}
+.tam-header h2{color:var(--green);font-size:22px}
+.tam-header .tam-total{font-size:36px;font-weight:700;color:var(--green);margin:8px 0}
+.tam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:24px}
+.tam-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px}
+.tam-card h3{color:var(--text1);font-size:13px;margin-bottom:8px}
+.tam-card .tam-val{font-size:20px;font-weight:700;color:var(--green);margin-bottom:4px}
+.tam-card .tam-pct{font-size:11px;color:var(--text3)}
+.tam-bar{height:4px;background:var(--bg3);border-radius:2px;margin-top:8px;overflow:hidden}
+.tam-bar-fill{height:100%;background:var(--green);border-radius:2px;transition:width 1s}
+
+/* GLOBAL RFPs */
+.global-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:10px}
+.global-card h3{color:var(--text1);font-size:13px;margin-bottom:6px}
+.global-card .country-badge{padding:2px 8px;border-radius:3px;font-size:10px;font-weight:600;background:rgba(0,180,255,.15);color:var(--blue)}
+
+/* UNOFFICIAL */
+.prospect-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:10px}
+.prospect-card h3{color:var(--text1);font-size:13px;margin-bottom:6px}
+.prospect-source{font-size:10px;color:var(--text3);font-style:italic}
+
+/* PDF VIEWER */
+#pdfModal{display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.85);overflow-y:auto;padding:20px}
+#pdfModal.show{display:block}
+#pdfModalHeader{position:sticky;top:0;background:var(--bg2);padding:10px 16px;display:flex;align-items:center;gap:12px;border-radius:6px 6px 0 0;z-index:1}
+#pdfModalClose{background:var(--red);color:#fff;padding:4px 10px;border-radius:3px;font-size:11px}
+#pdfPages{max-width:900px;margin:0 auto;background:var(--bg2);padding:20px;border-radius:0 0 6px 6px}
+#pdfPages canvas{width:100%;margin-bottom:12px;border-radius:4px}
+
+/* LOADING SPINNER */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--text4);border-top-color:var(--green);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LOG PANEL */
+#logPanel{display:none;position:fixed;bottom:0;right:0;width:700px;max-height:400px;background:var(--bg2);border:1px solid var(--border);border-radius:6px 0 0 0;z-index:7000;overflow-y:auto;font-size:10px;padding:8px}
+#logPanel.show{display:block}
+#logPanel .log-entry{padding:3px 0;border-bottom:1px solid var(--border);color:var(--text3)}
+#logPanel .log-entry.error{color:var(--red)}
+#logPanel .log-entry.success{color:var(--green)}
+
+/* MISC */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text4)}
+.empty-state h3{font-size:16px;margin-bottom:8px;color:var(--text3)}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.section-header h2{color:var(--text1);font-size:15px;font-weight:700}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:600;margin-right:4px}
+.tag-green{background:rgba(0,255,148,.12);color:var(--green)}
+.tag-blue{background:rgba(0,180,255,.12);color:var(--blue)}
+.tag-yellow{background:rgba(255,184,0,.12);color:var(--yellow)}
+.tag-red{background:rgba(255,69,69,.12);color:var(--red)}
+.tag-purple{background:rgba(180,80,255,.12);color:var(--purple)}
+.live-dot{display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:4px;animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="gate">
+  <div class="logo">VENATRUST</div>
+  <h1>ELECTION SECURITY INTELLIGENCE</h1>
+  <p>RFP Live Tracker v6 — Authorized Access Only</p>
+  <input type="password" id="gatePwd" placeholder="Enter access code" autofocus>
+  <div class="err" id="gateErr"></div>
+</div>
+
+<!-- TOP BAR -->
+<div id="topbar" style="display:none">
+  <div class="top-brand">VENATRUST<span>Election Security Intelligence</span></div>
+  <div style="display:flex;align-items:center;gap:4px;margin-left:8px"><span class="live-dot"></span><span style="color:var(--green);font-size:10px;font-weight:600">LIVE</span></div>
+  <div class="top-stats">
+    <div class="top-stat"><div class="val" id="statLive">0</div><div class="lbl">Live RFPs</div></div>
+    <div class="top-stat"><div class="val" id="statCritical">0</div><div class="lbl">Critical</div></div>
+    <div class="top-stat"><div class="val" id="statAction">0</div><div class="lbl">Action Plans</div></div>
+    <div class="top-stat"><div class="val" id="statVerified">0</div><div class="lbl">Verified</div></div>
+    <div class="top-stat"><div class="val" id="statPipeline">$0</div><div class="lbl">Pipeline</div></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-green" onclick="scanNewRfps()">SCAN NEW RFPs</button>
+    <button class="btn btn-blue" onclick="verifyAll()">✓ VERIFY ALL</button>
+    <button class="btn btn-outline" onclick="toggleLog()">LOG</button>
+    <button class="btn btn-outline" id="keyToggle" onclick="toggleKeyBanner()">⚙ KEY ✓</button>
+  </div>
+</div>
+
+<!-- API KEY BANNER -->
+<div id="keyBanner">
+  <div class="key-row">
+    <label>Anthropic API Key:</label>
+    <input type="password" id="inputAnthKey" placeholder="sk-ant-...">
+    <button class="btn btn-sm btn-outline" onclick="saveKeys()">Save</button>
+    <span class="key-status" id="anthKeyStatus"></span>
+  </div>
+  <div class="key-row">
+    <label>SAM.gov API Key:</label>
+    <input type="password" id="inputSamKey" placeholder="SAM-...">
+    <span class="key-status" id="samKeyStatus"></span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div id="tabs" style="display:none">
+  <div class="tab active" data-tab="tracker">RFP Tracker</div>
+  <div class="tab" data-tab="hunt">Daily Hunt ⚡</div>
+  <div class="tab" data-tab="tam">TAM Analysis</div>
+  <div class="tab" data-tab="competitors">Competitors</div>
+  <div class="tab" data-tab="global">Global RFPs</div>
+  <div class="tab" data-tab="unofficial">Unofficial Prospects</div>
+</div>
+
+<!-- CONTENT -->
+<div id="content" style="display:none">
+
+  <!-- TAB: RFP TRACKER -->
+  <div class="tab-panel active" id="panel-tracker">
+    <div class="section-header">
+      <h2>Election Technology RFP Tracker</h2>
+    </div>
+    <div class="filter-bar" id="filterBar"></div>
+    <div id="rfpList"></div>
+  </div>
+
+  <!-- TAB: DAILY HUNT -->
+  <div class="tab-panel" id="panel-hunt">
+    <div class="hunt-header">
+      <h2>⚡ DAILY HUNT — Live RFP Search</h2>
+      <p>Searches SAM.gov, state portals, BidNet, DemandStar, and pre-solicitation sources via AI-powered web search</p>
+      <p style="color:var(--yellow);font-size:10px;margin-top:4px">Focused on: Election integrity • Voter trust • Election confidence</p>
+    </div>
+    <div style="text-align:center;margin-bottom:20px">
+      <button class="btn btn-green" style="padding:12px 32px;font-size:14px" id="huntBtn" onclick="runHunt()">⚡ RUN HUNT</button>
+      <button class="btn btn-outline" style="margin-left:8px" onclick="localStorage.removeItem('el-rfp-v6');huntResults=[];$('huntResults').innerHTML='';initHuntGrid();$('huntCacheNote').textContent='Cache cleared';log('Cache cleared')">🗑 Clear Cache</button>
+      <div style="color:var(--text4);font-size:10px;margin-top:8px">Only returns RFPs with deadlines on or after today — past-deadline results are automatically filtered out</div>
+    </div>
+    <div id="huntCacheNote" class="hunt-cache-note"></div>
+    <div class="hunt-grid" id="huntGrid"></div>
+    <div class="hunt-progress"><div class="hunt-progress-bar" id="huntProgress"></div></div>
+    <div id="huntResults"></div>
+    <div id="debugPanel" style="margin-top:20px"></div>
+  </div>
+
+  <!-- TAB: TAM ANALYSIS -->
+  <div class="tab-panel" id="panel-tam">
+    <div class="tam-header">
+      <h2>Total Addressable Market</h2>
+      <div class="tam-total">$658.7M</div>
+      <p style="color:var(--text3)">Election Technology Pipeline — 2026-2028</p>
+    </div>
+    <div class="tam-grid" id="tamGrid"></div>
+  </div>
+
+  <!-- TAB: COMPETITORS -->
+  <div class="tab-panel" id="panel-competitors">
+    <div class="section-header">
+      <h2>Competitive Intelligence</h2>
+      <button class="btn btn-sm btn-purple" onclick="verifyAllCompetitors()">🔍 VERIFY ALL</button>
+    </div>
+    <div id="compList"></div>
+  </div>
+
+  <!-- TAB: GLOBAL RFPs -->
+  <div class="tab-panel" id="panel-global">
+    <div class="section-header">
+      <h2>Global Election Technology Opportunities</h2>
+    </div>
+    <div id="globalList"></div>
+  </div>
+
+  <!-- TAB: UNOFFICIAL PROSPECTS -->
+  <div class="tab-panel" id="panel-unofficial">
+    <div class="section-header">
+      <h2>Pre-Market Intelligence</h2>
+      <p style="color:var(--text3);font-size:11px">Early-stage signals — not yet formally posted</p>
+    </div>
+    <div id="unofficialList"></div>
+  </div>
+</div>
+
+<!-- PDF MODAL -->
+<div id="pdfModal">
+  <div id="pdfModalHeader">
+    <button id="pdfModalClose" onclick="closePdf()">✕ Close</button>
+    <span id="pdfModalTitle" style="color:var(--text1);font-size:12px;flex:1"></span>
+    <a id="pdfDownload" href="#" target="_blank" class="btn btn-sm btn-blue">⬇ Download</a>
+    <a id="pdfPortal" href="#" target="_blank" class="btn btn-sm btn-outline">↗ Open on Portal</a>
+  </div>
+  <div id="pdfPages"></div>
+</div>
+
+<!-- LOG PANEL -->
+<div id="logPanel">
+  <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+    <span style="color:var(--text2);font-weight:600">Activity Log</span>
+    <button class="btn btn-sm btn-outline" onclick="toggleLog()">✕</button>
+  </div>
+  <div id="logEntries"></div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const CONFIG = {
+  anthKey: "REDACTED__ROTATE_THIS_KEY__backend_owns_secret_now",
+  samKey: "REDACTED__ROTATE_THIS_KEY",
+  password: "REDACTED__GATE_REMOVED_IN_REFACTOR",
+  model: "claude-sonnet-4-6",
+  seedVer: 6,
+  cacheTTL: 180 * 60 * 1000 // 180 minutes
+};
+
+// ============================================================
+// SEED DATA — 22 RFPs
+// ============================================================
+const RFP_SEED = [
+{id:"r_nc_seims_p2",jurisdiction:"North Carolina",state:"NC",level:"State",type:"EMS Full Replacement",status:"MONITORING",deadline:"2026-Q4",estimatedValue:45000000,description:"North Carolina State Board of Elections seeking complete replacement of Statewide Election Information Management System (SEIMS). Includes voter registration, candidate filing, campaign finance, and election night reporting.",source:"NC SBE",sourceUrl:"https://www.ncsbe.gov/rfp",rfpDirectUrl:null,riskScore:82,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Phase 2 expected late 2026",nextSteps:"Monitor NC SBE for Phase 2 RFP release",addedDate:"2026-03-09",searchTerm:"north carolina election management"},
+{id:"r_ia_vems",jurisdiction:"Iowa",state:"IA",level:"State",type:"VRS + EMS",status:"AWARDED",deadline:"2022-09-29",estimatedValue:18000000,description:"Iowa Voting & Election Management Solution. Integrated voter registration and election management system.",source:"Iowa OCIO",sourceUrl:"https://ocio.iowa.gov/bid-opportunities-and-contracts/voting-and-election-management-solution",rfpDirectUrl:null,riskScore:10,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Awarded — study for lessons learned",nextSteps:"Review winning proposal structure",addedDate:"2026-03-09",searchTerm:"iowa voter registration"},
+{id:"r_ga_liberty",jurisdiction:"Georgia",state:"GA",level:"State",type:"Voting System Replacement",status:"MONITORING",deadline:"2028-Q1",estimatedValue:150000000,description:"Georgia statewide voting system replacement. Current Dominion contract under review. Potential full replacement of BMDs and tabulators.",source:"GA DOAS",sourceUrl:"https://ssl.doas.state.ga.us/gpr/",rfpDirectUrl:null,riskScore:90,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Legislative hearings ongoing, procurement expected 2027-2028",nextSteps:"Track GA legislature, build relationships with SoS office",addedDate:"2026-03-09",searchTerm:"georgia voting system"},
+{id:"r_pa_sure",jurisdiction:"Pennsylvania",state:"PA",level:"State",type:"Voter Registration System",status:"PLANNING",deadline:"2026-Q3",estimatedValue:65000000,description:"Pennsylvania SURE (Statewide Uniform Registry of Electors) system modernization. Major VRS overhaul.",source:"PA eMarketplace",sourceUrl:"https://www.emarketplace.state.pa.us/Search.aspx",rfpDirectUrl:null,riskScore:88,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Planning phase, RFP expected Q2-Q3 2026",nextSteps:"Monitor PA eMarketplace, prepare VRS capability brief",addedDate:"2026-03-09",searchTerm:"pennsylvania voter registration"},
+{id:"r_wi_vems",jurisdiction:"Wisconsin",state:"WI",level:"State",type:"EMS Modernization",status:"PLANNING",deadline:"2026-Q3",estimatedValue:28000000,description:"Wisconsin Election Management System modernization. Upgrading WisVote and election night reporting.",source:"WI VendorNet",sourceUrl:"https://vendornet.wi.gov/",rfpDirectUrl:null,riskScore:78,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Budget approved, procurement timeline TBD",nextSteps:"Monitor VendorNet for solicitation",addedDate:"2026-03-09",searchTerm:"wisconsin election management"},
+{id:"r_mi_cyber",jurisdiction:"Michigan",state:"MI",level:"State",type:"Election Cybersecurity",status:"PLANNING",deadline:"2026-Q2",estimatedValue:12000000,description:"Michigan election cybersecurity infrastructure upgrade. Includes network hardening, threat monitoring, and incident response.",source:"MI SIGMA",sourceUrl:"https://sigma.michigan.gov/webapp/PRDVSS2X1/AltSelfService",rfpDirectUrl:null,riskScore:75,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"CISA grant-funded, procurement in planning",nextSteps:"Monitor SIGMA, prepare cybersecurity offering",addedDate:"2026-03-09",searchTerm:"michigan election cybersecurity"},
+{id:"r_nv_voting",jurisdiction:"Nevada",state:"NV",level:"State",type:"Voting System",status:"ACTIVE",deadline:"2026-06-30",estimatedValue:22000000,description:"Nevada voting system procurement. Replacing aging voting equipment across multiple counties.",source:"NV ePro",sourceUrl:"https://nevadaepro.com/bso/external/publicBids.sdo",rfpDirectUrl:null,riskScore:85,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Active solicitation, deadline June 30",nextSteps:"Submit capability statement, review requirements",addedDate:"2026-03-09",searchTerm:"nevada voting system"},
+{id:"r_az_ems",jurisdiction:"Arizona",state:"AZ",level:"State",type:"EMS Replacement",status:"PLANNING",deadline:"2026-Q2",estimatedValue:35000000,description:"Arizona election management system replacement. Post-2020 audit findings driving modernization.",source:"AZ Procure",sourceUrl:"https://procure.az.gov/bso/external/home.sdo",rfpDirectUrl:null,riskScore:83,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Legislative mandate for new system",nextSteps:"Monitor AZ procurement portal",addedDate:"2026-03-09",searchTerm:"arizona election management"},
+{id:"r_mn_vrs",jurisdiction:"Minnesota",state:"MN",level:"State",type:"Voter Registration",status:"PLANNING",deadline:"2026-Q4",estimatedValue:31000000,description:"Minnesota statewide voter registration system upgrade. SVRS modernization project.",source:"MN OSP",sourceUrl:"https://mn.gov/admin/osp/contracting/sourcing/",rfpDirectUrl:null,riskScore:72,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Budget allocated, timeline under review",nextSteps:"Track MN OSP sourcing events",addedDate:"2026-03-09",searchTerm:"minnesota voter registration"},
+{id:"r_il_ivrs",jurisdiction:"Illinois",state:"IL",level:"State",type:"Integrated VRS",status:"PLANNING",deadline:"2026-Q2",estimatedValue:42000000,description:"Illinois integrated voter registration system. Major modernization of statewide VRS infrastructure.",source:"IL BidBuy",sourceUrl:"https://www.bidbuy.illinois.gov/bso/external/publicBids.sdo",rfpDirectUrl:null,riskScore:77,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Procurement planning in progress",nextSteps:"Monitor BidBuy for RFP release",addedDate:"2026-03-09",searchTerm:"illinois voter registration"},
+{id:"r_fulton_sec",jurisdiction:"Fulton County, GA",state:"GA",level:"County",type:"Election Security",status:"ACTIVE",deadline:"2026-04-15",estimatedValue:3100000,description:"Fulton County comprehensive election security assessment and implementation. Physical and cyber security upgrades.",source:"Fulton County",sourceUrl:"https://www.fultoncountyga.gov/inside-fulton-county/fulton-county-departments/purchasing-and-contract-compliance/bid-opportunities",rfpDirectUrl:null,riskScore:80,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Active RFP, April 15 deadline",nextSteps:"Prepare and submit proposal",addedDate:"2026-03-09",searchTerm:"fulton county election"},
+{id:"r_clark_voting",jurisdiction:"Clark County, NV",state:"NV",level:"County",type:"Voting System",status:"ACTIVE",deadline:"2026-05-30",estimatedValue:22000000,description:"Clark County voting system procurement. Las Vegas metro area — largest county in Nevada.",source:"Clark County",sourceUrl:"https://www.clarkcountynv.gov/business/business_opportunities/current-opportunities",rfpDirectUrl:null,riskScore:84,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Active solicitation",nextSteps:"Review requirements, prepare bid",addedDate:"2026-03-09",searchTerm:"clark county voting"},
+{id:"r_maricopa_audit",jurisdiction:"Maricopa County, AZ",state:"AZ",level:"County",type:"Audit + Security",status:"PLANNING",deadline:"2026-Q4",estimatedValue:4200000,description:"Maricopa County election audit and security system overhaul. Post-2020 comprehensive modernization.",source:"Maricopa County",sourceUrl:"https://www.maricopa.gov/2190/Solicitations",rfpDirectUrl:null,riskScore:79,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Planning phase, informed by ongoing legislative review",nextSteps:"Monitor Maricopa solicitations page",addedDate:"2026-03-09",searchTerm:"maricopa election audit"},
+{id:"r_la_cyber",jurisdiction:"Los Angeles County, CA",state:"CA",level:"County",type:"Cybersecurity",status:"ACTIVE",deadline:"2026-03-31",estimatedValue:8500000,description:"LA County election cybersecurity infrastructure. VSAP system security hardening.",source:"LA County",sourceUrl:"https://doingbusiness.lacounty.gov/open-solicitations/",rfpDirectUrl:null,riskScore:70,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Deadline imminent",nextSteps:"Evaluate if submission timeline is feasible",addedDate:"2026-03-09",searchTerm:"los angeles election cybersecurity"},
+{id:"r_eac_hava",jurisdiction:"U.S. EAC",state:"DC",level:"Federal",type:"HAVA Grants",status:"ACTIVE",deadline:"2026-06-30",estimatedValue:75000000,description:"Help America Vote Act (HAVA) Election Security Grants administered by the U.S. Election Assistance Commission.",source:"EAC",sourceUrl:"https://www.eac.gov/payments-and-grants/hava-funds",rfpDirectUrl:null,riskScore:88,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Active grant program, states applying",nextSteps:"Partner with states as technology provider",addedDate:"2026-03-09",searchTerm:"HAVA grants election"},
+{id:"r_cisa_gap",jurisdiction:"CISA / DHS",state:"DC",level:"Federal",type:"Gap Assessment",status:"PLANNING",deadline:"2026-Q2",estimatedValue:45000000,description:"CISA election infrastructure gap assessment and remediation program. National-scale election security initiative.",source:"CISA",sourceUrl:"https://www.cisa.gov/topics/election-security",rfpDirectUrl:null,riskScore:86,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"FY2026 budget includes election security funding",nextSteps:"Monitor SAM.gov for CISA solicitations",addedDate:"2026-03-09",searchTerm:"CISA election security"},
+{id:"r_oh_cyber",jurisdiction:"Ohio",state:"OH",level:"State",type:"Election Cybersecurity",status:"PLANNING",deadline:"2026-Q4",estimatedValue:11000000,description:"Ohio election cybersecurity modernization. Statewide network security and monitoring for election infrastructure.",source:"OH Procure",sourceUrl:"https://procure.ohio.gov/",rfpDirectUrl:null,riskScore:73,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Budget review ongoing",nextSteps:"Monitor Ohio procurement portal",addedDate:"2026-03-09",searchTerm:"ohio election cybersecurity"},
+{id:"r_wa_enr",jurisdiction:"Washington State",state:"WA",level:"State",type:"ENR System",status:"ACTIVE",deadline:"2026-05-01",estimatedValue:3200000,description:"Washington State Election Night Reporting system upgrade. Modernizing real-time results delivery.",source:"WA DES",sourceUrl:"https://des.wa.gov/services/contracting-purchasing/doing-business-state/webs-vendor-registration",rfpDirectUrl:null,riskScore:76,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Active, deadline May 1",nextSteps:"Review requirements, prepare ENR capability brief",addedDate:"2026-03-09",searchTerm:"washington election night reporting"},
+{id:"r_king_rla",jurisdiction:"King County, WA",state:"WA",level:"County",type:"RLA Software",status:"ACTIVE",deadline:"2026-04-30",estimatedValue:1800000,description:"King County risk-limiting audit software procurement. Advancing election audit capabilities.",source:"King County",sourceUrl:"https://kingcounty.gov/depts/finance-business-operations/procurement/for-business/competitive-contracting.aspx",rfpDirectUrl:null,riskScore:74,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Active solicitation",nextSteps:"Prepare RLA software proposal",addedDate:"2026-03-09",searchTerm:"king county audit software"},
+{id:"r_nj_svrs",jurisdiction:"New Jersey",state:"NJ",level:"State",type:"Statewide VRS",status:"PLANNING",deadline:"2026-Q3",estimatedValue:29000000,description:"New Jersey statewide voter registration system modernization. Major infrastructure upgrade.",source:"NJ START",sourceUrl:"https://www.njstart.gov/bso/external/home.sdo",rfpDirectUrl:null,riskScore:76,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Planning phase",nextSteps:"Monitor NJ START for solicitation",addedDate:"2026-03-09",searchTerm:"new jersey voter registration"},
+{id:"r_mn_enr",jurisdiction:"Minnesota ENR",state:"MN",level:"State",type:"ENR System",status:"PLANNING",deadline:"2026-Q4",estimatedValue:2400000,description:"Minnesota Election Night Reporting system upgrade.",source:"MN OSP",sourceUrl:"https://mn.gov/admin/osp/contracting/sourcing/",rfpDirectUrl:null,riskScore:65,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Early planning",nextSteps:"Monitor MN sourcing events",addedDate:"2026-03-09",searchTerm:"minnesota election reporting"},
+{id:"r_il_enr",jurisdiction:"Illinois ENR",state:"IL",level:"State",type:"ENR System",status:"PLANNING",deadline:"2026-Q3",estimatedValue:5500000,description:"Illinois Election Night Reporting system modernization.",source:"IL BidBuy",sourceUrl:"https://www.bidbuy.illinois.gov/bso/external/publicBids.sdo",rfpDirectUrl:null,riskScore:68,lastVerified:"2026-03-24",verificationStatus:"VERIFIED",verificationNotes:"Budget allocated",nextSteps:"Monitor BidBuy",addedDate:"2026-03-09",searchTerm:"illinois election reporting"}
+];
+
+// ============================================================
+// COMPETITOR SEED DATA
+// ============================================================
+const COMP_SEED = [
+{id:"c01",name:"Dominion Voting Systems",hq:"Denver, CO",threatLevel:"CRITICAL",marketShare:38,contractsWon:1200,revenueEst:220000000,primarySegment:"Voting Systems & Tabulators",founded:2003,employees:"~350",keyWeakness:"Public trust deficit post-2020; perception of foreign ownership (originally Canadian)",technology:["ImageCast X BMD","ImageCast Central","ImageCast Evolution","Democracy Suite EMS"],certifications:["EAC Certified","VSTL Tested"],govAssociates:[{name:"John Poulos",role:"CEO"},{name:"Various state election directors",role:"Key accounts"}],majorContracts:[{jurisdiction:"Georgia",value:"$107M",year:2019,expiry:"2028",status:"ACTIVE"},{jurisdiction:"Michigan",value:"$25M",year:2017,expiry:"2027",status:"ACTIVE"}],vulnerabilities:["Massive public trust issues","Subject of disinformation campaigns","Foreign ownership perception"],differentiatorVs:["Venatrust offers full transparency architecture","Open-source auditability vs Dominion's proprietary black box","Built-in voter confidence features"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c02",name:"ES&S (Election Systems & Software)",hq:"Omaha, NE",threatLevel:"CRITICAL",marketShare:47,contractsWon:1800,revenueEst:350000000,primarySegment:"Full-Stack Election Systems",founded:1979,employees:"~500",keyWeakness:"Market dominance creates antitrust concerns; resistance to transparency",technology:["ExpressVote BMD","DS200 Tabulator","ElectionWare EMS","ExpressVote XL"],certifications:["EAC Certified","VSTL Tested"],govAssociates:[{name:"Tom Burt",role:"CEO"},{name:"Multiple state accounts",role:"Long-term contracts"}],majorContracts:[{jurisdiction:"Multiple states",value:"$200M+",year:2015,expiry:"2026-2028",status:"ACTIVE"}],vulnerabilities:["Market concentration risk","Transparency resistance","Legacy technology stack"],differentiatorVs:["Venatrust designed for election integrity from ground up","Modern architecture vs legacy systems","Voter trust features built-in"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c03",name:"Hart InterCivic",hq:"Austin, TX",threatLevel:"HIGH",marketShare:8,contractsWon:400,revenueEst:80000000,primarySegment:"Voting Systems & Ballot Printing",founded:1912,employees:"~200",keyWeakness:"Smaller scale limits competitive pricing; aging product line",technology:["Verity Voting System","Verity Touch Writer","Verity Scan"],certifications:["EAC Certified"],govAssociates:[{name:"Julie Mathis",role:"CEO"}],majorContracts:[{jurisdiction:"Texas counties",value:"$45M",year:2018,expiry:"2026",status:"ACTIVE"}],vulnerabilities:["Limited R&D budget","Small market position","Aging technology"],differentiatorVs:["Venatrust offers next-gen architecture","Better voter confidence integration","More comprehensive security suite"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c04",name:"CrowdStrike (Public Sector)",hq:"Austin, TX",threatLevel:"HIGH",marketShare:6,contractsWon:150,revenueEst:45000000,primarySegment:"Election Cybersecurity",founded:2011,employees:"~8000",keyWeakness:"Not election-specific; cybersecurity only, no voting systems expertise",technology:["Falcon Platform","Endpoint Detection","Threat Intelligence"],certifications:["FedRAMP","SOC 2"],govAssociates:[{name:"George Kurtz",role:"CEO"}],majorContracts:[{jurisdiction:"Federal/DHS",value:"$20M",year:2020,expiry:"2026",status:"ACTIVE"}],vulnerabilities:["No election domain expertise","Pure cybersecurity play","Expensive for smaller jurisdictions"],differentiatorVs:["Venatrust combines security with election operations","Purpose-built for election integrity","Integrated voter trust features"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c05",name:"Fortalice Solutions",hq:"Charlotte, NC",threatLevel:"MEDIUM",marketShare:2,contractsWon:50,revenueEst:12000000,primarySegment:"Cybersecurity Consulting",founded:2012,employees:"~50",keyWeakness:"Small consulting firm; limited product capability",technology:["Security Assessments","Penetration Testing","Training"],certifications:["Various security certs"],govAssociates:[{name:"Theresa Payton",role:"CEO/Founder"}],majorContracts:[{jurisdiction:"Various state/local",value:"$5M",year:2021,expiry:"2026",status:"ACTIVE"}],vulnerabilities:["Service-only model","Limited scale","No product platform"],differentiatorVs:["Venatrust offers product + services","Scalable platform vs consulting hours","Integrated election integrity solution"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c06",name:"Microsoft (ElectionGuard)",hq:"Redmond, WA",threatLevel:"MEDIUM",marketShare:4,contractsWon:30,revenueEst:15000000,primarySegment:"Election Verification Technology",founded:1975,employees:"~220000",keyWeakness:"Election is a tiny side project; slow to move; big tech trust issues",technology:["ElectionGuard SDK","Microsoft 365 Gov","Azure Government"],certifications:["FedRAMP High"],govAssociates:[{name:"Various",role:"Democracy Forward Initiative"}],majorContracts:[{jurisdiction:"Pilot programs",value:"$8M",year:2022,expiry:"2027",status:"ACTIVE"}],vulnerabilities:["Election is low priority for Microsoft","Big tech perception issues","Slow decision making"],differentiatorVs:["Venatrust is 100% election-focused","Agile vs corporate bureaucracy","Purpose-built voter trust platform"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c07",name:"VotingWorks",hq:"San Francisco, CA",threatLevel:"LOW",marketShare:1,contractsWon:15,revenueEst:5000000,primarySegment:"Open-Source Voting",founded:2018,employees:"~25",keyWeakness:"Nonprofit model limits scaling; unproven at scale",technology:["VxSuite","VxAdmin","VxMark","VxScan"],certifications:["EAC certification in progress"],govAssociates:[{name:"Ben Adida",role:"Executive Director"}],majorContracts:[{jurisdiction:"Mississippi pilot",value:"$2M",year:2023,expiry:"2026",status:"ACTIVE"}],vulnerabilities:["Unproven at scale","Limited funding","Small team"],differentiatorVs:["Venatrust combines open principles with enterprise reliability","Full commercial support","Proven election integrity features"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c08",name:"Runbeck Election Services",hq:"Phoenix, AZ",threatLevel:"MEDIUM",marketShare:3,contractsWon:200,revenueEst:35000000,primarySegment:"Ballot Printing & Mailing",founded:1972,employees:"~150",keyWeakness:"Primarily print/mail; limited technology platform",technology:["Ballot printing","Mail sorting","Intelligent mail barcode tracking"],certifications:["USPS certified"],govAssociates:[{name:"Jeff Ellington",role:"CEO"}],majorContracts:[{jurisdiction:"Maricopa County",value:"$15M",year:2020,expiry:"2026",status:"ACTIVE"}],vulnerabilities:["Niche player","Limited tech innovation","Physical logistics focus"],differentiatorVs:["Venatrust offers digital election integrity","Complementary rather than competitive","Technology platform vs logistics"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false},
+{id:"c09",name:"Democracy Live",hq:"Seattle, WA",threatLevel:"MEDIUM",marketShare:8,contractsWon:100,revenueEst:20000000,primarySegment:"Accessible Voting & Online Delivery",founded:2007,employees:"~40",keyWeakness:"Online voting creates security concerns; niche accessible voting market",technology:["OmniBallot","Secure Select","Live Ballot"],certifications:["ADA compliant","VVSG guidelines"],govAssociates:[{name:"Bryan Finney",role:"CEO"}],majorContracts:[{jurisdiction:"Various counties",value:"$10M",year:2021,expiry:"2027",status:"ACTIVE"}],vulnerabilities:["Online voting security perception","Small market","Limited to accessible voting niche"],differentiatorVs:["Venatrust addresses full election lifecycle","More comprehensive security model","Voter trust built into every touchpoint"],verificationStatus:"PENDING",lastVerified:null,aiIntel:null,verifying:false}
+];
+
+// ============================================================
+// TAM SEGMENTS
+// ============================================================
+const TAM_SEGMENTS = [
+  {name:"Voting Systems & Equipment",value:245000000,pct:37.2},
+  {name:"Voter Registration Systems",value:165000000,pct:25.1},
+  {name:"Election Cybersecurity",value:95000000,pct:14.4},
+  {name:"Election Management Systems",value:78000000,pct:11.8},
+  {name:"Election Night Reporting",value:32000000,pct:4.9},
+  {name:"Audit & Compliance",value:24000000,pct:3.6},
+  {name:"Training & Services",value:19700000,pct:3.0}
+];
+
+// ============================================================
+// GLOBAL RFP SEED
+// ============================================================
+const GLOBAL_SEED = [
+  {id:"g01",country:"United Kingdom",agency:"UK Cabinet Office",title:"Electoral Registration Digital Infrastructure",status:"PLANNING",value:28000000,deadline:"2026-Q4",description:"UK modernization of electoral registration systems across all constituencies. Focus on digital identity verification and voter trust."},
+  {id:"g02",country:"Canada",agency:"Elections Canada",title:"Voter Information & Results System Upgrade",status:"ACTIVE",value:15000000,deadline:"2026-08-15",description:"Modernization of voter information services and election night results delivery. Emphasis on public confidence in results."},
+  {id:"g03",country:"Australia",agency:"Australian Electoral Commission",title:"Electronic Certified Lists & iVote Review",status:"PLANNING",value:22000000,deadline:"2027-Q1",description:"Review and replacement of electronic certified list technology. Post-iVote security assessment."},
+  {id:"g04",country:"Germany",agency:"Federal Returning Officer",title:"Election IT Infrastructure Modernization",status:"MONITORING",value:18000000,deadline:"2027-Q2",description:"Bundeswahlleiter office seeking modern election IT. Focus on result transmission integrity."},
+  {id:"g05",country:"Brazil",agency:"Superior Electoral Court (TSE)",title:"Electronic Voting System Audit Platform",status:"ACTIVE",value:35000000,deadline:"2026-09-30",description:"TSE seeking international audit and verification platform for Urna Eletrônica system. Voter confidence initiative."},
+  {id:"g06",country:"India",agency:"Election Commission of India",title:"EVM Transparency & Verification System",status:"MONITORING",value:50000000,deadline:"2027-Q3",description:"Large-scale EVM verification and voter trust infrastructure. Covers 900M+ eligible voters."},
+  {id:"g07",country:"Mexico",agency:"INE (National Electoral Institute)",title:"Election Security Modernization",status:"PLANNING",value:12000000,deadline:"2026-Q4",description:"INE cybersecurity and results integrity platform upgrade."}
+];
+
+// ============================================================
+// UNOFFICIAL PROSPECTS SEED
+// ============================================================
+const UNOFFICIAL_SEED = [
+  {id:"u01",title:"Texas Election Infrastructure Overhaul",source:"Legislative budget allocation — HB 2847",signal:"Budget",state:"TX",value:80000000,timeline:"2027",description:"Texas legislature has allocated $80M for election infrastructure modernization. No formal RFP yet but procurement expected late 2026. Focus on election integrity and voter confidence."},
+  {id:"u02",title:"Florida Voter Registration Modernization",source:"SoS office conference remarks — NASS 2026",signal:"Conference",state:"FL",value:45000000,timeline:"2026-Q4",description:"Florida Secretary of State indicated plans to modernize VRS at NASS conference. Emphasis on security and public trust."},
+  {id:"u03",title:"Colorado Risk-Limiting Audit Expansion",source:"FOIA response — CO SoS office",signal:"FOIA",state:"CO",value:8000000,timeline:"2026-Q3",description:"FOIA documents reveal Colorado planning to expand RLA capabilities statewide with new software platform."},
+  {id:"u04",title:"Virginia Ballot-on-Demand System",source:"News report — Virginia Mercury",signal:"News",state:"VA",value:15000000,timeline:"2026-Q4",description:"Virginia considering ballot-on-demand printing to replace pre-printed ballot stocks. Focus on reducing errors and increasing voter trust."},
+  {id:"u05",title:"Oregon Vote-by-Mail Security Enhancement",source:"State audit recommendation",signal:"Audit",state:"OR",value:12000000,timeline:"2027-Q1",description:"State auditor recommended comprehensive security upgrades to Oregon's vote-by-mail infrastructure."},
+  {id:"u06",title:"CISA State & Local Cyber Grants — Election Focus",source:"Federal budget — FY2027 proposal",signal:"Budget",state:"Federal",value:100000000,timeline:"2027",description:"FY2027 budget proposal includes significant election security cyber grant funding. Venatrust positioned as state-level technology provider."}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let rfps = [];
+let competitors = [];
+let huntResults = [];
+let huntRunning = false;
+let logs = [];
+let activeFilter = "ALL";
+
+// ============================================================
+// HELPERS
+// ============================================================
+function $(id){return document.getElementById(id)}
+function log(msg,type='info'){
+  logs.push({msg,type,time:new Date().toLocaleTimeString()});
+  renderLog();
+}
+function renderLog(){
+  const el=$('logEntries');
+  if(!el) return;
+  el.innerHTML=logs.slice(-50).reverse().map(l=>`<div class="log-entry ${l.type}">[${l.time}] ${l.msg}</div>`).join('');
+}
+function toggleLog(){$('logPanel').classList.toggle('show')}
+function toggleKeyBanner(){$('keyBanner').classList.toggle('show')}
+
+function addDebugEntry(title,content){
+  const dp=$('debugPanel');
+  if(!dp)return;
+  dp.innerHTML+=`<div style="background:var(--bg2);border:1px solid var(--red);border-radius:6px;padding:12px;margin-bottom:8px">
+    <div style="color:var(--red);font-size:11px;font-weight:700;margin-bottom:6px">🐛 DEBUG: ${title}</div>
+    <pre style="color:var(--text3);font-size:10px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto">${content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+  </div>`;
+}
+function fmtMoney(n){if(!n)return'—';if(n>=1e9)return'$'+(n/1e9).toFixed(1)+'B';if(n>=1e6)return'$'+(n/1e6).toFixed(1)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(0)+'K';return'$'+n}
+function getApiKey(){return localStorage.getItem('el-key')||CONFIG.anthKey}
+function getSamKey(){return localStorage.getItem('el-sam-key')||CONFIG.samKey}
+
+function saveKeys(){
+  const ak=$('inputAnthKey').value.trim();
+  const sk=$('inputSamKey').value.trim();
+  if(ak){localStorage.setItem('el-key',ak);log('Anthropic API key saved','success')}
+  if(sk){localStorage.setItem('el-sam-key',sk);log('SAM.gov API key saved','success')}
+  updateKeyStatus();
+}
+function updateKeyStatus(){
+  const ak=getApiKey();
+  const sk=getSamKey();
+  $('anthKeyStatus').innerHTML=ak?'<span class="key-ok">✓ Set</span>':'<span class="key-missing">✗ Missing</span>';
+  $('samKeyStatus').innerHTML=sk?'<span class="key-ok">✓ Set</span>':'<span class="key-missing">✗ Missing</span>';
+  $('inputAnthKey').value=ak||'';
+  $('inputSamKey').value=sk||'';
+}
+
+function getDeadlineInfo(deadline){
+  if(!deadline)return{text:'TBD',cls:'countdown-ok',days:999};
+  if(deadline.includes('Q')){
+    const [y,q]=deadline.split('-Q');
+    const months={1:2,2:5,3:8,4:11};
+    const d=new Date(parseInt(y),months[parseInt(q)],30);
+    const diff=Math.ceil((d-new Date())/(1000*60*60*24));
+    return{text:deadline,cls:diff<0?'countdown-past':diff<30?'countdown-urgent':diff<90?'countdown-soon':'countdown-ok',days:diff};
+  }
+  const d=new Date(deadline);
+  const diff=Math.ceil((d-new Date())/(1000*60*60*24));
+  let text;
+  if(diff<0)text=Math.abs(diff)+'d ago';
+  else if(diff===0)text='TODAY';
+  else if(diff<=7)text=diff+'d left';
+  else text=diff+'d left';
+  return{text,cls:diff<0?'countdown-past':diff<14?'countdown-urgent':diff<60?'countdown-soon':'countdown-ok',days:diff};
+}
+
+// ============================================================
+// PASSWORD GATE
+// ============================================================
+$('gatePwd').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    if(this.value===CONFIG.password){
+      $('gate').classList.add('hide');
+      setTimeout(()=>{$('gate').style.display='none'},600);
+      sessionStorage.setItem('el-authed','1');
+      initApp();
+    } else {
+      $('gateErr').textContent='Invalid access code';
+      this.value='';
+    }
+  }
+});
+
+if(sessionStorage.getItem('el-authed')==='1'){
+  $('gate').style.display='none';
+  initApp();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function initApp(){
+  $('topbar').style.display='flex';
+  $('tabs').style.display='flex';
+  $('content').style.display='block';
+  
+  // Load saved data or use seed
+  const saved=localStorage.getItem('el-rfps');
+  if(saved){
+    try{rfps=JSON.parse(saved)}catch(e){rfps=[...RFP_SEED]}
+  } else {
+    rfps=[...RFP_SEED];
+  }
+  competitors=[...COMP_SEED];
+  
+  updateKeyStatus();
+  renderFilters();
+  renderRfps();
+  renderTam();
+  renderCompetitors();
+  renderGlobal();
+  renderUnofficial();
+  updateStats();
+  initHuntGrid();
+  setupTabs();
+  log('Venatrust RFP Tracker initialized','success');
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function setupTabs(){
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      $('panel-'+t.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function updateStats(){
+  const active=rfps.filter(r=>r.status==='ACTIVE');
+  const critical=rfps.filter(r=>{const d=getDeadlineInfo(r.deadline);return d.days>=0&&d.days<30&&r.status==='ACTIVE'});
+  const actions=rfps.filter(r=>r.actionPlan);
+  const verified=rfps.filter(r=>r.verificationStatus==='VERIFIED');
+  const pipeline=rfps.reduce((s,r)=>s+(r.estimatedValue||0),0);
+  $('statLive').textContent=active.length;
+  $('statCritical').textContent=critical.length;
+  $('statAction').textContent=actions.length;
+  $('statVerified').textContent=verified.length;
+  $('statPipeline').textContent=fmtMoney(pipeline);
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function renderFilters(){
+  const statuses=['ALL','ACTIVE','CRITICAL','PLANNING','MONITORING','AWARDED'];
+  const counts={ALL:rfps.length};
+  statuses.forEach(s=>{if(s!=='ALL'){
+    if(s==='CRITICAL'){counts[s]=rfps.filter(r=>{const d=getDeadlineInfo(r.deadline);return d.days>=0&&d.days<30&&r.status==='ACTIVE'}).length}
+    else{counts[s]=rfps.filter(r=>r.status===s).length}
+  }});
+  $('filterBar').innerHTML=statuses.map(s=>`<button class="filter-btn ${activeFilter===s?'active':''}" onclick="setFilter('${s}')">${s}<span class="cnt">${counts[s]||0}</span></button>`).join('');
+}
+function setFilter(f){
+  activeFilter=f;
+  renderFilters();
+  renderRfps();
+}
+
+// ============================================================
+// RFP TRACKER RENDERING
+// ============================================================
+function renderRfps(){
+  let filtered=rfps;
+  if(activeFilter==='CRITICAL'){
+    filtered=rfps.filter(r=>{const d=getDeadlineInfo(r.deadline);return d.days>=0&&d.days<30&&r.status==='ACTIVE'});
+  } else if(activeFilter!=='ALL'){
+    filtered=rfps.filter(r=>r.status===activeFilter);
+  }
+  
+  $('rfpList').innerHTML=filtered.map((r,i)=>{
+    const dl=getDeadlineInfo(r.deadline);
+    const riskCls=r.riskScore>=80?'risk-high':r.riskScore>=60?'risk-med':'risk-low';
+    return `
+    <div class="rfp-card" id="rfp-${r.id}">
+      <div class="rfp-header" onclick="toggleRfpExpand('${r.id}')">
+        <span class="status-badge status-${r.status}">${r.status}</span>
+        <span class="rfp-title">${r.jurisdiction} — ${r.type}</span>
+        <div class="rfp-meta">
+          <span>${r.level} <span class="val">${r.state}</span></span>
+          <span>Value <span class="val">${fmtMoney(r.estimatedValue)}</span></span>
+          <span class="countdown ${dl.cls}">${dl.text}</span>
+          <div class="risk-badge ${riskCls}">${r.riskScore}</div>
+        </div>
+      </div>
+      <div class="rfp-expand" id="expand-${r.id}">
+        <div class="label">Description</div>
+        <p>${r.description}</p>
+        <div class="label">Source</div>
+        <p><a href="${r.sourceUrl}" target="_blank">${r.source}</a></p>
+        ${r.rfpDirectUrl?`<div class="label">RFP Document</div><p><a href="${r.rfpDirectUrl}" target="_blank">📄 Direct Link</a></p>`:''}
+        <div class="label">Verification</div>
+        <p>${r.verificationStatus} — ${r.verificationNotes||'No notes'}</p>
+        <div class="label">Next Steps</div>
+        <p>${r.nextSteps||'—'}</p>
+        <div class="rfp-actions">
+          ${r.rfpDirectUrl?`<button class="btn btn-sm btn-blue" onclick="event.stopPropagation();viewPdf('${r.rfpDirectUrl}','${r.jurisdiction}')">📄 OPEN PDF</button>`:''}
+          <button class="btn btn-sm btn-purple" onclick="event.stopPropagation();verifyRfp('${r.id}')">✓ VERIFY</button>
+          <button class="btn btn-sm btn-yellow" onclick="event.stopPropagation();actionPlan('${r.id}')">🎯 ACTION PLAN</button>
+          <button class="btn btn-sm btn-green" onclick="event.stopPropagation();generateProposal('${r.id}')">📝 DRAFT PROPOSAL</button>
+          <a href="${r.sourceUrl}" target="_blank" class="btn btn-sm btn-outline">↗ Portal</a>
+        </div>
+        <div id="ai-${r.id}"></div>
+        <div id="proposal-${r.id}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleRfpExpand(id){
+  const el=$('expand-'+id);
+  el.classList.toggle('show');
+}
+
+// ============================================================
+// AI: VERIFY RFP
+// ============================================================
+async function verifyRfp(id){
+  const rfp=rfps.find(r=>r.id===id);
+  if(!rfp)return;
+  const el=$('ai-'+id);
+  el.innerHTML='<div class="ai-panel"><span class="spinner"></span> Verifying current status via AI...</div>';
+  log('Verifying: '+rfp.jurisdiction);
+  
+  try{
+    const resp=await callClaude(
+      `You are a government procurement analyst. Verify the current status of this RFP and provide updated intelligence.`,
+      `Verify this election technology RFP:
+Jurisdiction: ${rfp.jurisdiction} (${rfp.state})
+Type: ${rfp.type}
+Current Status: ${rfp.status}
+Deadline: ${rfp.deadline}
+Value: ${fmtMoney(rfp.estimatedValue)}
+Source: ${rfp.sourceUrl}
+
+Search the web for the latest status. Respond with:
+1. CURRENT STATUS (ACTIVE/PLANNING/MONITORING/AWARDED/CLOSED)
+2. Any updated deadline
+3. Key findings
+4. Recommended next steps for Venatrust`,
+      true
+    );
+    
+    rfp.verificationStatus='VERIFIED';
+    rfp.lastVerified=new Date().toISOString().slice(0,10);
+    rfp.aiIntel=resp;
+    saveRfps();
+    
+    el.innerHTML=`<div class="ai-panel">
+      <div class="section-title">Verification Results</div>
+      <p>${resp.replace(/\n/g,'<br>')}</p>
+      <p style="color:var(--text4);font-size:9px;margin-top:8px">Verified: ${rfp.lastVerified}</p>
+    </div>`;
+    log('Verified: '+rfp.jurisdiction,'success');
+    updateStats();
+  }catch(e){
+    el.innerHTML=`<div class="ai-panel"><p style="color:var(--red)">Verification failed: ${e.message}</p></div>`;
+    log('Verify failed: '+e.message,'error');
+  }
+}
+
+// ============================================================
+// AI: ACTION PLAN
+// ============================================================
+async function actionPlan(id){
+  const rfp=rfps.find(r=>r.id===id);
+  if(!rfp)return;
+  const el=$('ai-'+id);
+  el.innerHTML='<div class="ai-panel"><span class="spinner"></span> Generating pursuit strategy...</div>';
+  log('Action plan: '+rfp.jurisdiction);
+  
+  try{
+    const resp=await callClaude(
+      `You are a business development strategist for Venatrust, an election integrity technology company. Venatrust's core value proposition: transparent, auditable election systems that restore voter trust and election confidence. Generate a detailed pursuit strategy.`,
+      `Generate a win strategy for this RFP:
+Jurisdiction: ${rfp.jurisdiction} (${rfp.state})
+Type: ${rfp.type}
+Status: ${rfp.status}
+Deadline: ${rfp.deadline}
+Estimated Value: ${fmtMoney(rfp.estimatedValue)}
+Description: ${rfp.description}
+
+Provide:
+1. WIN PROBABILITY (0-100%)
+2. PRIORITY LEVEL (CRITICAL/HIGH/MEDIUM/LOW)
+3. WIN THEMES (3-5 themes that resonate)
+4. DIFFERENTIATORS vs incumbents
+5. KEY RISKS and mitigations
+6. APPROACH (capture strategy)
+7. IMMEDIATE ACTIONS (next 30 days)
+8. VOTER TRUST ANGLE — how Venatrust's election integrity platform addresses public trust concerns in this jurisdiction`
+    );
+    
+    rfp.actionPlan=resp;
+    saveRfps();
+    
+    el.innerHTML=`<div class="ai-panel">
+      <div class="section-title">🎯 Pursuit Strategy</div>
+      <p>${resp.replace(/\n/g,'<br>')}</p>
+    </div>`;
+    log('Action plan generated: '+rfp.jurisdiction,'success');
+    updateStats();
+  }catch(e){
+    el.innerHTML=`<div class="ai-panel"><p style="color:var(--red)">Strategy generation failed: ${e.message}</p></div>`;
+    log('Action plan failed: '+e.message,'error');
+  }
+}
+
+// ============================================================
+// AI: DRAFT PROPOSAL (with human review)
+// ============================================================
+async function generateProposal(id){
+  const rfp=rfps.find(r=>r.id===id);
+  if(!rfp)return;
+  const el=$('proposal-'+id);
+  el.innerHTML='<div class="proposal-panel"><span class="spinner"></span> Drafting proposal framework — this will NOT be submitted automatically...</div>';
+  log('Drafting proposal: '+rfp.jurisdiction);
+  
+  try{
+    const resp=await callClaude(
+      `You are a proposal writer for Venatrust, an election integrity and voter trust technology company. Create a comprehensive draft proposal framework. 
+
+CRITICAL: This is a DRAFT for human review only. DO NOT include any submission instructions. Mark all sections that need human input with [HUMAN INPUT NEEDED].
+
+Venatrust's core capabilities:
+- Transparent, auditable election management systems
+- End-to-end voter trust and election confidence platform  
+- Real-time election integrity monitoring
+- Risk-limiting audit technology
+- Cybersecurity for election infrastructure
+- Voter registration system modernization
+- Election night reporting with verifiable results
+- Public dashboard for election transparency`,
+      `Create a detailed draft proposal framework for this RFP:
+
+Jurisdiction: ${rfp.jurisdiction} (${rfp.state})
+Type: ${rfp.type}
+Value: ${fmtMoney(rfp.estimatedValue)}
+Deadline: ${rfp.deadline}
+Description: ${rfp.description}
+
+Generate a proposal framework with these sections:
+1. EXECUTIVE SUMMARY — emphasize voter trust and election confidence
+2. UNDERSTANDING OF REQUIREMENTS
+3. TECHNICAL APPROACH — how Venatrust's platform addresses the need
+4. VOTER TRUST & ELECTION INTEGRITY FEATURES
+5. IMPLEMENTATION TIMELINE
+6. TEAM & QUALIFICATIONS [HUMAN INPUT NEEDED for actual team bios]
+7. PRICING FRAMEWORK [HUMAN INPUT NEEDED for actual pricing]
+8. PAST PERFORMANCE [HUMAN INPUT NEEDED for actual references]
+9. KEY DIFFERENTIATORS vs incumbents (Dominion, ES&S, Hart)
+10. RISK MITIGATION
+
+Mark any assumptions with [ASSUMPTION] and any areas needing human review with [HUMAN INPUT NEEDED].`
+    );
+    
+    el.innerHTML=`<div class="proposal-panel">
+      <div class="proposal-warn">⚠️ DRAFT PROPOSAL — FOR INTERNAL REVIEW ONLY — NOT SUBMITTED</div>
+      <p>${resp.replace(/\n/g,'<br>').replace(/\[HUMAN INPUT NEEDED\]/g,'<span style="background:var(--yellow);color:#000;padding:1px 4px;border-radius:2px;font-size:9px;font-weight:700">[HUMAN INPUT NEEDED]</span>').replace(/\[ASSUMPTION\]/g,'<span style="background:var(--purple);color:#fff;padding:1px 4px;border-radius:2px;font-size:9px;font-weight:700">[ASSUMPTION]</span>')}</p>
+      <div class="proposal-warn">⚠️ Review all [HUMAN INPUT NEEDED] sections before using this proposal. Venatrust team must validate all claims, pricing, and references. This tool does NOT submit on your behalf.</div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-green" onclick="copyProposal('${id}')">📋 Copy to Clipboard</button>
+        <button class="btn btn-outline" onclick="this.parentElement.parentElement.style.display='none'">Dismiss</button>
+      </div>
+    </div>`;
+    log('Proposal draft generated: '+rfp.jurisdiction,'success');
+  }catch(e){
+    el.innerHTML=`<div class="proposal-panel"><p style="color:var(--red)">Proposal generation failed: ${e.message}</p></div>`;
+    log('Proposal failed: '+e.message,'error');
+  }
+}
+
+function copyProposal(id){
+  const el=$('proposal-'+id);
+  if(!el)return;
+  const text=el.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    log('Proposal copied to clipboard','success');
+    alert('Proposal draft copied to clipboard. Remember: review all [HUMAN INPUT NEEDED] sections before use.');
+  });
+}
+
+// ============================================================
+// DAILY HUNT
+// ============================================================
+const HUNT_QUERIES = (function(){
+  const today = new Date().toISOString().slice(0,10);
+  const yr = new Date().getFullYear();
+  return [
+  {id:'q1',label:'SAM.gov Federal RFPs',query:`Search sam.gov for OPEN solicitations related to: election systems, voting technology, voter registration, ballot tabulation, election security, election infrastructure. Look for opportunities posted in ${yr} with response deadlines on or after ${today}. Also check for CISA election security grants and EAC HAVA funding opportunities.`},
+  {id:'q2',label:'Swing State RFPs',query:`Search for OPEN government procurement opportunities in Georgia, Arizona, Pennsylvania, Michigan, Wisconsin, Nevada, North Carolina, Ohio, Florida for: election equipment, voting machines, voter registration databases, election management software, election night reporting. Only include bids with deadlines on or after ${today}.`},
+  {id:'q3',label:'Election Tech + Cybersecurity',query:`Search for OPEN government RFPs and solicitations for: election cybersecurity, government cybersecurity assessments, critical infrastructure security, electronic pollbooks, ballot-on-demand, risk-limiting audit software, election results reporting systems, public sector identity verification. Deadline must be on or after ${today}.`},
+  {id:'q4',label:'BidNet + Procurement Portals',query:`Search bidnetdirect.com, demandstar.com, and govwin.com for OPEN bids related to: election technology, voting systems, county election equipment, voter registration systems, election security services. Only include currently open solicitations with deadlines on or after ${today}.`},
+  {id:'q5',label:'Pre-solicitations + RFIs + Grants',query:`Search for government pre-solicitation notices, sources sought, RFIs (requests for information), and grant opportunities related to: election modernization, election infrastructure upgrades, HAVA grants, election security improvements, voter confidence technology. Posted in ${yr}, still active as of ${today}. Include upcoming opportunities even without firm deadlines.`}
+];})();
+
+const HUNT_SYSTEM = (function(){
+  const today=new Date().toISOString().slice(0,10);
+  const yr=new Date().getFullYear();
+  return `You are a government procurement researcher. Today is ${today}.
+
+YOUR TASK: Search the web and return a JSON array of government procurement opportunities related to election technology, election security, voter registration, and voting systems.
+
+DEADLINE RULES:
+- Only include opportunities that are OPEN for response as of ${today}.
+- Deadline must be on or after ${today}. If a deadline has passed, EXCLUDE it.
+- Pre-solicitations or RFIs without a firm deadline are OK — set deadline to null.
+- Do NOT include awarded, closed, cancelled, or expired solicitations.
+
+OUTPUT FORMAT — THIS IS CRITICAL:
+- Your ENTIRE response must be a valid JSON array and NOTHING ELSE.
+- Start with [ and end with ].
+- Do NOT include any text, notes, explanations, markdown, or commentary before or after the array.
+- Do NOT add research notes, warnings, or recommendations.
+- If you truly find NOTHING open, respond with exactly: []
+
+Each object in the array:
+{"title":"...","agency":"...","state":"XX","level":"Federal|State|County","type":"RFP|RFI|IFB|Presolicitation|Grant","deadline":"YYYY-MM-DD or null","estimatedValue":number_or_null,"solicitationNumber":"...or null","summary":"1-2 sentences","pdfUrl":"direct_link_or_null","sourceUrl":"portal_url"}
+
+IMPORTANT: Even if results are sparse, include anything even tangentially related to elections, voting, or government technology modernization that could apply to election infrastructure. Cast a wide net.`;
+})();
+
+function initHuntGrid(){
+  const grid=$('huntGrid');
+  grid.innerHTML=[
+    {label:'SAM.gov Live API',note:'Via web search ↓'},
+    ...HUNT_QUERIES.map(q=>({label:q.label}))
+  ].map((row,i)=>`
+    <div class="hunt-row" id="hunt-row-${i}">
+      <span class="q-label">${row.label}${row.note?` <span style="color:var(--text4);font-size:9px">${row.note}</span>`:''}</span>
+      <span class="hunt-status waiting" id="hunt-status-${i}">waiting</span>
+    </div>
+  `).join('');
+}
+
+async function runHunt(){
+  if(huntRunning)return;
+  huntRunning=true;
+  $('huntBtn').disabled=true;
+  $('huntBtn').textContent='⚡ HUNTING...';
+  huntResults=[];
+  $('huntResults').innerHTML='';
+  $('huntProgress').style.width='0%';
+  $('debugPanel').innerHTML='';
+  // Auto-open log so user can see what's happening
+  $('logPanel').classList.add('show');
+  log('Daily Hunt started — today is '+new Date().toISOString().slice(0,10));
+  
+  // Check cache
+  const cached=localStorage.getItem('el-rfp-v6');
+  if(cached){
+    try{
+      const c=JSON.parse(cached);
+      if(Date.now()-c.ts < CONFIG.cacheTTL){
+        // Filter cached results in case time has passed and deadlines expired
+        const todayCached=new Date().toISOString().slice(0,10);
+        huntResults=(c.results||[]).filter(r=>{
+          if(!r.deadline) return true;
+          const dlDate=new Date(r.deadline);
+          if(isNaN(dlDate.getTime())) return true;
+          return dlDate.toISOString().slice(0,10) >= todayCached;
+        });
+        renderHuntResults();
+        $('huntCacheNote').textContent=`Cached results from ${new Date(c.ts).toLocaleTimeString()} (${Math.round((CONFIG.cacheTTL-(Date.now()-c.ts))/60000)}min remaining)`;
+        $('huntBtn').disabled=false;
+        $('huntBtn').textContent='⚡ RUN HUNT';
+        huntRunning=false;
+        // Set all statuses to done
+        for(let i=0;i<6;i++){
+          const s=$('hunt-status-'+i);
+          if(s){s.className='hunt-status done';s.textContent='cached'}
+        }
+        $('huntProgress').style.width='100%';
+        log('Loaded from cache','success');
+        return;
+      }
+    }catch(e){}
+  }
+  
+  $('huntCacheNote').textContent='';
+  
+  // Clear old cache to force fresh results
+  localStorage.removeItem('el-rfp-v6');
+  
+  // Set SAM.gov row
+  const s0=$('hunt-status-0');
+  s0.className='hunt-status done';s0.textContent='↓ via search';
+  
+  let allResults=[];
+  
+  for(let i=0;i<HUNT_QUERIES.length;i++){
+    const q=HUNT_QUERIES[i];
+    const statusEl=$('hunt-status-'+(i+1));
+    statusEl.className='hunt-status searching';
+    statusEl.textContent='searching...';
+    $('huntProgress').style.width=((i+1)/HUNT_QUERIES.length*100)+'%';
+    
+    try{
+      log('Hunt query '+(i+1)+': '+q.label);
+      const results=await huntQuery(q.query);
+      if(results&&results.length>0){
+        allResults=allResults.concat(results);
+        statusEl.className='hunt-status done';
+        statusEl.textContent=results.length+' found';
+        log('Found '+results.length+' from '+q.label,'success');
+      } else {
+        statusEl.className='hunt-status empty';
+        statusEl.textContent='0 — none open';
+        log('0 results from '+q.label+' — no open solicitations found by this query','info');
+      }
+    }catch(e){
+      statusEl.className='hunt-status error';
+      statusEl.textContent='error';
+      statusEl.title=e.message; // hover to see error
+      log('Hunt error ('+q.label+'): '+e.message,'error');
+      addDebugEntry('Query '+(i+1)+' failed: '+q.label, e.message+'\n\nQuery was:\n'+q.query);
+    }
+    
+    // Wait 15s between queries (rate limit)
+    if(i<HUNT_QUERIES.length-1){
+      await new Promise(r=>setTimeout(r,15000));
+    }
+  }
+  
+  // Deduplicate by title similarity
+  const seen=new Set();
+  huntResults=allResults.filter(r=>{
+    const key=(r.title||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,40);
+    if(seen.has(key))return false;
+    seen.add(key);
+    return true;
+  });
+  
+  // HARD FILTER: Remove anything with a deadline in the past
+  const todayStr=new Date().toISOString().slice(0,10);
+  const beforeFilter=huntResults.length;
+  huntResults=huntResults.filter(r=>{
+    if(!r.deadline) return true; // keep TBD deadlines (pre-solicitations, RFIs)
+    // Parse deadline — if it's a valid date string, compare to today
+    const dlDate=new Date(r.deadline);
+    if(isNaN(dlDate.getTime())) return true; // keep unparseable deadlines
+    const dlStr=dlDate.toISOString().slice(0,10);
+    return dlStr >= todayStr; // only keep if deadline is today or future
+  });
+  const removed=beforeFilter-huntResults.length;
+  if(removed>0) log('Filtered out '+removed+' past-deadline results','info');
+  
+  // Sort by deadline (soonest first)
+  huntResults.sort((a,b)=>{
+    if(!a.deadline)return 1;
+    if(!b.deadline)return -1;
+    return new Date(a.deadline)-new Date(b.deadline);
+  });
+  
+  // Cache results
+  localStorage.setItem('el-rfp-v6',JSON.stringify({ts:Date.now(),results:huntResults}));
+  
+  renderHuntResults();
+  $('huntProgress').style.width='100%';
+  $('huntBtn').disabled=false;
+  $('huntBtn').textContent='⚡ RUN HUNT';
+  huntRunning=false;
+  
+  // Post-hunt summary
+  const summary=`Daily Hunt complete:
+• ${allResults.length} total results before dedup
+• ${huntResults.length} unique results after dedup + date filter
+• ${removed} removed for past deadlines`;
+  log(summary,'success');
+  
+  if(huntResults.length===0 && allResults.length===0){
+    log('All 5 queries returned 0 results. Check debug panel below for raw AI responses.','error');
+  } else if(huntResults.length===0 && allResults.length>0){
+    log('Results were found but ALL had past deadlines and were filtered out.','error');
+  }
+}
+
+async function huntQuery(query){
+  const apiKey=getApiKey();
+  if(!apiKey){log('ERROR: No API key configured!','error');throw new Error('No API key');}
+  
+  let attempts=0;
+  const maxAttempts=3;
+  
+  while(attempts<maxAttempts){
+    attempts++;
+    try{
+      log('API call attempt '+attempts+'/'+maxAttempts+'...','info');
+      const reqBody={
+        model:CONFIG.model,
+        max_tokens:4000,
+        tools:[{type:'web_search_20250305',name:'web_search',max_uses:5}],
+        system:HUNT_SYSTEM,
+        messages:[{role:'user',content:query}]
+      };
+      
+      const resp=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'x-api-key':apiKey,
+          'anthropic-version':'2023-06-01',
+          'anthropic-dangerous-direct-browser-access':'true'
+        },
+        body:JSON.stringify(reqBody)
+      });
+      
+      log('HTTP status: '+resp.status,'info');
+      
+      if(!resp.ok){
+        const errText=await resp.text();
+        log('API error body: '+errText.slice(0,500),'error');
+        if(resp.status===529||errText.includes('exceed')||errText.includes('rate')){
+          const wait=attempts*10;
+          log('Rate limited — waiting '+wait+'s before retry...','error');
+          await new Promise(r=>setTimeout(r,wait*1000));
+          continue;
+        }
+        throw new Error('HTTP '+resp.status+': '+errText.slice(0,300));
+      }
+      
+      const data=await resp.json();
+      
+      // Log all content block types for debugging
+      const blockTypes=(data.content||[]).map(b=>b.type);
+      log('Response blocks: '+JSON.stringify(blockTypes),'info');
+      
+      // Check for stop_reason
+      if(data.stop_reason){log('Stop reason: '+data.stop_reason,'info');}
+      
+      // Check if there's a tool_use that indicates end_turn wasn't reached
+      if(data.stop_reason==='tool_use'){
+        log('WARNING: Response stopped at tool_use — Claude may need more turns. Extracting available text.','error');
+      }
+      
+      // Extract last text block
+      const textBlocks=(data.content||[]).filter(b=>b.type==='text');
+      log('Text blocks found: '+textBlocks.length,'info');
+      
+      if(textBlocks.length===0){
+        // Log what we DID get
+        const allContent=(data.content||[]).map(b=>{
+          if(b.type==='text') return 'TEXT: '+b.text.slice(0,100);
+          if(b.type==='web_search_tool_result') return 'SEARCH_RESULT ('+((b.content||[]).length)+' results)';
+          if(b.type==='server_tool_use') return 'TOOL_USE: '+b.name;
+          return b.type;
+        });
+        log('No text blocks! Content: '+JSON.stringify(allContent),'error');
+        
+        // If stop_reason is tool_use, Claude wants to search but we need to handle multi-turn
+        // Try to extract from web_search_tool_result directly
+        if(data.stop_reason==='tool_use'){
+          log('Response ended on tool_use — need multi-turn. Attempting follow-up call...','error');
+          // Build multi-turn conversation
+          const followUp=await fetch('https://api.anthropic.com/v1/messages',{
+            method:'POST',
+            headers:{
+              'Content-Type':'application/json',
+              'x-api-key':apiKey,
+              'anthropic-version':'2023-06-01',
+              'anthropic-dangerous-direct-browser-access':'true'
+            },
+            body:JSON.stringify({
+              model:CONFIG.model,
+              max_tokens:4000,
+              tools:[{type:'web_search_20250305',name:'web_search',max_uses:5}],
+              system:HUNT_SYSTEM,
+              messages:[
+                {role:'user',content:query},
+                {role:'assistant',content:data.content},
+                {role:'user',content:'Please provide your findings as a JSON array now. Remember: start with [ and end with ]. If you found nothing, return [].'}
+              ]
+            })
+          });
+          if(followUp.ok){
+            const data2=await followUp.json();
+            const tb2=(data2.content||[]).filter(b=>b.type==='text');
+            if(tb2.length>0){
+              const answer2=tb2[tb2.length-1].text.trim();
+              log('Follow-up answer (first 300): '+answer2.slice(0,300),'info');
+              return parseHuntAnswer(answer2);
+            }
+          }
+        }
+        return[];
+      }
+      
+      const answer=textBlocks[textBlocks.length-1].text.trim();
+      log('Raw answer (first 500): '+answer.slice(0,500),'info');
+      
+      if(!answer){log('Answer was empty string','error');return[];}
+      
+      return parseHuntAnswer(answer);
+      
+    }catch(e){
+      log('Attempt '+attempts+' error: '+e.message,'error');
+      if(attempts>=maxAttempts)throw e;
+      const wait=attempts*5;
+      log('Retrying in '+wait+'s...','error');
+      await new Promise(r=>setTimeout(r,wait*1000));
+    }
+  }
+  return[];
+}
+
+function parseHuntAnswer(answer){
+  // Strip markdown fences
+  let str=answer.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+  
+  // FAST PATH: if answer starts with [] (empty array), return immediately
+  // This is the most common case — Claude returns [] then adds prose notes
+  if(str.startsWith('[]')){
+    log('AI returned empty array [] — no current RFPs found by this query','info');
+    // Extract the research note for context (everything after [])
+    const note=str.slice(2).trim();
+    if(note){
+      log('AI research note: '+note.slice(0,300),'info');
+    }
+    return[];
+  }
+  
+  // Find the first '[' 
+  const start=str.indexOf('[');
+  if(start===-1){
+    log('No [ found in answer. Starts with: '+str.slice(0,100),'error');
+    addDebugEntry('Raw AI answer (no JSON array)',answer);
+    return[];
+  }
+  
+  // SMART BRACKET MATCHING: walk forward from first '[' counting depth
+  // This avoids grabbing ']' from markdown links like [SAM.gov](url) in trailing prose
+  let depth=0;
+  let end=-1;
+  for(let i=start;i<str.length;i++){
+    const ch=str[i];
+    if(ch==='[') depth++;
+    else if(ch===']') depth--;
+    if(depth===0){end=i;break;}
+    // Safety: if we're inside a string, skip escaped chars
+    if(ch==='"'){
+      i++;
+      while(i<str.length && str[i]!=='"'){
+        if(str[i]==='\\') i++; // skip escaped char
+        i++;
+      }
+    }
+  }
+  
+  if(end===-1){
+    log('No matching ] found for opening [','error');
+    addDebugEntry('Unmatched brackets in answer',str.slice(0,1000));
+    return[];
+  }
+  
+  const jsonStr=str.substring(start,end+1);
+  log('Extracted JSON (length '+jsonStr.length+'): '+jsonStr.slice(0,200),'info');
+  
+  try{
+    const results=JSON.parse(jsonStr);
+    if(!Array.isArray(results)){
+      log('Parsed JSON but it was not an array','error');
+      return[];
+    }
+    log('Parsed '+results.length+' RFP results','success');
+    
+    // Log each result title for visibility
+    results.forEach((r,i)=>log('  → '+(i+1)+'. '+(r.title||'Untitled')+' | deadline: '+(r.deadline||'TBD'),'info'));
+    
+    return results;
+  }catch(parseErr){
+    log('JSON parse error: '+parseErr.message,'error');
+    log('JSON string (first 300): '+jsonStr.slice(0,300),'error');
+    addDebugEntry('JSON parse failed',jsonStr.slice(0,2000));
+    return[];
+  }
+}
+
+function renderHuntResults(){
+  if(huntResults.length===0){
+    $('huntResults').innerHTML=`<div class="empty-state">
+      <h3>No current open RFPs matched</h3>
+      <p style="color:var(--text2);max-width:600px;margin:12px auto;line-height:1.7;font-size:11px">The AI searched SAM.gov, state portals, BidNet, and DemandStar but did not find open election technology solicitations with future deadlines. This can happen because election procurement is cyclical — most states issue RFPs in specific windows.</p>
+      <div style="max-width:500px;margin:16px auto;text-align:left">
+        <p style="color:var(--text3);font-size:10px;font-weight:700;margin-bottom:8px">WHAT TO DO:</p>
+        <ul style="color:var(--text3);font-size:11px;line-height:2;list-style:none">
+          <li>→ Check the <strong style="color:var(--yellow)">RFP Tracker</strong> tab — the 22 seed entries have known upcoming opportunities</li>
+          <li>→ Check <strong style="color:var(--yellow)">Unofficial Prospects</strong> — pre-market intelligence on upcoming procurements</li>
+          <li>→ Run the hunt again tomorrow — new solicitations are posted daily</li>
+          <li>→ Review the <strong>Activity Log</strong> (bottom-right) for raw search details</li>
+        </ul>
+      </div>
+      <p style="color:var(--text4);font-size:10px;margin-top:12px">Scroll down for debug details if errors occurred</p>
+    </div>`;
+    return;
+  }
+  
+  $('huntResults').innerHTML=`<h3 style="color:var(--text2);margin-bottom:12px">${huntResults.length} Live Opportunities Found</h3>`+
+    huntResults.map((r,i)=>{
+      const dl=r.deadline?getDeadlineInfo(r.deadline):{text:'TBD',cls:'countdown-ok'};
+      return `
+      <div class="hunt-card" id="hcard-${i}">
+        <div class="hunt-card-top">
+          <span class="type-badge">${r.type||'RFP'}</span>
+          <span class="level-badge">${r.level||'—'}</span>
+          <span class="level-badge">${r.state||'—'}</span>
+          ${r.estimatedValue?`<span class="level-badge" style="color:var(--green)">${fmtMoney(r.estimatedValue)}</span>`:''}
+          ${r.deadline?`<span class="countdown ${dl.cls}">${dl.text}</span>`:''}
+        </div>
+        <h3>${r.title||'Untitled'}</h3>
+        <div class="agency">${r.agency||'Unknown Agency'}</div>
+        <div class="hunt-meta">
+          ${r.deadline?`<span>Deadline: <span class="val">${r.deadline}</span></span>`:''}
+          ${r.solicitationNumber?`<span>Sol#: <span class="val">${r.solicitationNumber}</span></span>`:''}
+        </div>
+        <div class="hunt-card-actions">
+          ${r.pdfUrl?`<button class="btn btn-sm btn-blue" onclick="viewPdf('${r.pdfUrl}','${(r.title||'').replace(/'/g,"\\'")}')">📄 VIEW PDF</button>`:''}
+          ${r.sourceUrl?`<a href="${r.sourceUrl}" target="_blank" class="btn btn-sm btn-outline">↗ Open</a>`:''}
+          <button class="btn btn-sm btn-outline" onclick="toggleHuntDetails(${i})">📝 Details</button>
+          <button class="btn btn-sm btn-purple" onclick="strategizeHunt(${i})">🎯 Strategize</button>
+          <button class="btn btn-sm btn-green" onclick="addToTracker(${i})">+ Tracker</button>
+          <button class="btn btn-sm btn-yellow" onclick="draftHuntProposal(${i})">📝 Draft Proposal</button>
+        </div>
+        <div class="hunt-details" id="hdetails-${i}">
+          <div class="label">Summary</div>
+          <p>${r.summary||'No summary available'}</p>
+        </div>
+        <div id="hstrategy-${i}"></div>
+        <div id="hproposal-${i}"></div>
+      </div>`;
+    }).join('');
+}
+
+function toggleHuntDetails(i){$('hdetails-'+i).classList.toggle('show')}
+
+async function strategizeHunt(i){
+  const r=huntResults[i];
+  if(!r)return;
+  const el=$('hstrategy-'+i);
+  el.innerHTML='<div class="ai-panel"><span class="spinner"></span> Generating win strategy for Venatrust...</div>';
+  
+  try{
+    const resp=await callClaude(
+      `You are a BD strategist for Venatrust, an election integrity and voter trust technology company. Analyze this opportunity and provide a win strategy focused on how Venatrust's transparent, auditable election platform can address election confidence and voter trust concerns.`,
+      `Analyze this procurement opportunity:
+Title: ${r.title}
+Agency: ${r.agency}
+State: ${r.state}, Level: ${r.level}
+Type: ${r.type}
+Deadline: ${r.deadline}
+Value: ${fmtMoney(r.estimatedValue)}
+Summary: ${r.summary}
+
+Provide:
+1. WIN SCORE (0-100) — how good is this for Venatrust?
+2. PRIORITY (CRITICAL/HIGH/MEDIUM/LOW)
+3. WIN THEMES — how voter trust and election integrity positioning wins this
+4. DIFFERENTIATORS vs Dominion, ES&S, and other incumbents
+5. RISKS and mitigations
+6. APPROACH — specific capture strategy
+7. IMMEDIATE ACTIONS (next 2 weeks)`
+    );
+    
+    el.innerHTML=`<div class="ai-panel">
+      <div class="section-title">🎯 Win Strategy</div>
+      <p>${resp.replace(/\n/g,'<br>')}</p>
+    </div>`;
+    log('Strategy generated for: '+r.title,'success');
+  }catch(e){
+    el.innerHTML=`<div class="ai-panel"><p style="color:var(--red)">Strategy failed: ${e.message}</p></div>`;
+  }
+}
+
+async function draftHuntProposal(i){
+  const r=huntResults[i];
+  if(!r)return;
+  const el=$('hproposal-'+i);
+  el.innerHTML='<div class="proposal-panel"><span class="spinner"></span> Drafting proposal framework (will NOT be submitted)...</div>';
+  
+  try{
+    const resp=await callClaude(
+      `You are a proposal writer for Venatrust, an election integrity and voter trust technology company. Create a draft proposal framework. CRITICAL: This is a DRAFT for human review only. Mark all sections needing human input with [HUMAN INPUT NEEDED]. Mark assumptions with [ASSUMPTION].
+
+Venatrust capabilities: transparent/auditable election management systems, voter trust platform, election integrity monitoring, risk-limiting audit tech, election cybersecurity, voter registration modernization, election night reporting with verifiable results.`,
+      `Draft a proposal framework for:
+Title: ${r.title}
+Agency: ${r.agency}
+Type: ${r.type}
+Value: ${fmtMoney(r.estimatedValue)}
+Summary: ${r.summary}
+
+Sections:
+1. EXECUTIVE SUMMARY — emphasize voter trust and election confidence
+2. TECHNICAL APPROACH
+3. ELECTION INTEGRITY FEATURES
+4. IMPLEMENTATION PLAN
+5. TEAM [HUMAN INPUT NEEDED]
+6. PRICING [HUMAN INPUT NEEDED]
+7. PAST PERFORMANCE [HUMAN INPUT NEEDED]
+8. DIFFERENTIATORS
+9. RISK MITIGATION`
+    );
+    
+    el.innerHTML=`<div class="proposal-panel">
+      <div class="proposal-warn">⚠️ DRAFT PROPOSAL — FOR INTERNAL REVIEW ONLY — NOT SUBMITTED</div>
+      <p>${resp.replace(/\n/g,'<br>').replace(/\[HUMAN INPUT NEEDED\]/g,'<span style="background:var(--yellow);color:#000;padding:1px 4px;border-radius:2px;font-size:9px;font-weight:700">[HUMAN INPUT NEEDED]</span>').replace(/\[ASSUMPTION\]/g,'<span style="background:var(--purple);color:#fff;padding:1px 4px;border-radius:2px;font-size:9px;font-weight:700">[ASSUMPTION]</span>')}</p>
+      <div class="proposal-warn">⚠️ Human review required. This tool does NOT submit proposals.</div>
+    </div>`;
+    log('Proposal drafted for: '+r.title,'success');
+  }catch(e){
+    el.innerHTML=`<div class="proposal-panel"><p style="color:var(--red)">Proposal draft failed: ${e.message}</p></div>`;
+  }
+}
+
+function addToTracker(i){
+  const r=huntResults[i];
+  if(!r)return;
+  const newRfp={
+    id:'r_hunt_'+Date.now(),
+    jurisdiction:r.agency||r.title,
+    state:r.state||'??',
+    level:r.level||'Unknown',
+    type:r.type||'RFP',
+    status:'ACTIVE',
+    deadline:r.deadline||null,
+    estimatedValue:r.estimatedValue||null,
+    description:r.summary||r.title,
+    source:r.agency||'Daily Hunt',
+    sourceUrl:r.sourceUrl||'',
+    rfpDirectUrl:r.pdfUrl||null,
+    riskScore:70,
+    lastVerified:new Date().toISOString().slice(0,10),
+    verificationStatus:'PENDING',
+    verificationNotes:'Added from Daily Hunt',
+    nextSteps:'Review requirements and assess fit',
+    addedDate:new Date().toISOString().slice(0,10),
+    searchTerm:r.title
+  };
+  rfps.push(newRfp);
+  saveRfps();
+  renderFilters();
+  renderRfps();
+  updateStats();
+  log('Added to tracker: '+newRfp.jurisdiction,'success');
+  alert('Added to RFP Tracker: '+newRfp.jurisdiction);
+}
+
+// ============================================================
+// COMPETITORS TAB
+// ============================================================
+function renderCompetitors(){
+  $('compList').innerHTML=competitors.map(c=>{
+    return `
+    <div class="comp-card">
+      <div class="comp-header" onclick="this.nextElementSibling.classList.toggle('show')">
+        <span class="status-badge status-${c.threatLevel==='CRITICAL'?'CRITICAL':c.threatLevel==='HIGH'?'CRITICAL':c.threatLevel==='MEDIUM'?'PLANNING':'MONITORING'}">${c.threatLevel}</span>
+        <span class="comp-name threat-${c.threatLevel}">${c.name}</span>
+        <div class="rfp-meta">
+          <span>Share <span class="val">${c.marketShare}%</span></span>
+          <span>Revenue <span class="val">${fmtMoney(c.revenueEst)}</span></span>
+          <span>Contracts <span class="val">${c.contractsWon}</span></span>
+          <span>${c.hq}</span>
+        </div>
+      </div>
+      <div class="comp-expand">
+        <div class="comp-grid">
+          <div class="comp-section">
+            <h4>Overview</h4>
+            <p><strong>Segment:</strong> ${c.primarySegment}</p>
+            <p><strong>Founded:</strong> ${c.founded} | <strong>Employees:</strong> ${c.employees}</p>
+            <h4 style="margin-top:12px">Technology</h4>
+            <ul>${c.technology.map(t=>`<li>${t}</li>`).join('')}</ul>
+            <h4 style="margin-top:12px">Key Weakness</h4>
+            <p style="color:var(--yellow)">${c.keyWeakness}</p>
+          </div>
+          <div class="comp-section">
+            <h4>Venatrust Differentiators</h4>
+            <ul>${c.differentiatorVs.map(d=>`<li style="color:var(--green)">${d}</li>`).join('')}</ul>
+            <h4 style="margin-top:12px">Vulnerabilities</h4>
+            <ul>${c.vulnerabilities.map(v=>`<li style="color:var(--red)">${v}</li>`).join('')}</ul>
+            <h4 style="margin-top:12px">Major Contracts</h4>
+            <ul>${c.majorContracts.map(mc=>`<li>${mc.jurisdiction} — ${mc.value} (${mc.year}, exp ${mc.expiry})</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-sm btn-purple" onclick="verifyCompetitor('${c.id}')">🔍 VERIFY</button>
+        </div>
+        <div id="comp-ai-${c.id}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function verifyCompetitor(id){
+  const c=competitors.find(x=>x.id===id);
+  if(!c)return;
+  const el=$('comp-ai-'+id);
+  el.innerHTML='<div class="ai-panel"><span class="spinner"></span> Verifying competitor intelligence...</div>';
+  
+  try{
+    const resp=await callClaude(
+      'You are a competitive intelligence analyst for Venatrust, an election integrity technology company.',
+      `Verify and update intelligence on competitor: ${c.name}
+HQ: ${c.hq}
+Market Share: ${c.marketShare}%
+Primary Segment: ${c.primarySegment}
+
+Search for:
+1. Recent contract wins or losses
+2. Any leadership changes
+3. Product updates or new offerings
+4. Regulatory issues or controversies
+5. Strategic moves or partnerships
+6. How Venatrust can exploit any weaknesses related to election integrity and voter trust`,
+      true
+    );
+    
+    c.aiIntel=resp;
+    c.verificationStatus='VERIFIED';
+    c.lastVerified=new Date().toISOString().slice(0,10);
+    
+    el.innerHTML=`<div class="ai-panel">
+      <div class="section-title">Updated Intelligence</div>
+      <p>${resp.replace(/\n/g,'<br>')}</p>
+      <p style="color:var(--text4);font-size:9px;margin-top:8px">Verified: ${c.lastVerified}</p>
+    </div>`;
+    log('Competitor verified: '+c.name,'success');
+  }catch(e){
+    el.innerHTML=`<div class="ai-panel"><p style="color:var(--red)">Failed: ${e.message}</p></div>`;
+  }
+}
+
+async function verifyAllCompetitors(){
+  for(const c of competitors){
+    await verifyCompetitor(c.id);
+    await new Promise(r=>setTimeout(r,5000));
+  }
+}
+
+// ============================================================
+// TAM ANALYSIS
+// ============================================================
+function renderTam(){
+  const maxVal=Math.max(...TAM_SEGMENTS.map(s=>s.value));
+  $('tamGrid').innerHTML=TAM_SEGMENTS.map(s=>`
+    <div class="tam-card">
+      <h3>${s.name}</h3>
+      <div class="tam-val">${fmtMoney(s.value)}</div>
+      <div class="tam-pct">${s.pct}% of total pipeline</div>
+      <div class="tam-bar"><div class="tam-bar-fill" style="width:${(s.value/maxVal*100)}%"></div></div>
+    </div>
+  `).join('')+`
+    <div class="tam-card" style="grid-column:1/-1;border-color:var(--green)">
+      <h3 style="color:var(--green)">Venatrust Target Segments</h3>
+      <p style="color:var(--text2);font-size:11px;line-height:1.7">
+        Primary: <span style="color:var(--green)">Election Management Systems</span> | <span style="color:var(--green)">Voter Registration Systems</span> | <span style="color:var(--green)">Election Cybersecurity</span><br>
+        Secondary: <span style="color:var(--blue)">Election Night Reporting</span> | <span style="color:var(--blue)">Audit & Compliance</span><br>
+        Differentiator: <span style="color:var(--yellow)">Voter Trust & Election Confidence Technology</span> — unique positioning in market
+      </p>
+    </div>`;
+}
+
+// ============================================================
+// GLOBAL RFPs
+// ============================================================
+function renderGlobal(){
+  $('globalList').innerHTML=GLOBAL_SEED.map(g=>{
+    const dl=g.deadline?getDeadlineInfo(g.deadline):{text:'TBD',cls:'countdown-ok'};
+    return `
+    <div class="global-card">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <span class="country-badge">${g.country}</span>
+        <span class="status-badge status-${g.status}">${g.status}</span>
+        <span class="countdown ${dl.cls}">${dl.text}</span>
+        <span style="color:var(--green);font-weight:700;margin-left:auto">${fmtMoney(g.value)}</span>
+      </div>
+      <h3>${g.title}</h3>
+      <p style="color:var(--text3);font-size:11px;margin-top:4px">${g.agency}</p>
+      <p style="color:var(--text2);font-size:11px;margin-top:8px;line-height:1.6">${g.description}</p>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// UNOFFICIAL PROSPECTS
+// ============================================================
+function renderUnofficial(){
+  $('unofficialList').innerHTML=UNOFFICIAL_SEED.map(u=>{
+    const signals={Budget:'tag-green',Conference:'tag-blue',FOIA:'tag-purple',News:'tag-yellow',Audit:'tag-red'};
+    return `
+    <div class="prospect-card">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <span class="tag ${signals[u.signal]||'tag-blue'}">${u.signal}</span>
+        <span style="color:var(--text3);font-size:10px">${u.state}</span>
+        <span style="color:var(--green);font-weight:700;margin-left:auto">${fmtMoney(u.value)}</span>
+        <span style="color:var(--text3);font-size:10px">${u.timeline}</span>
+      </div>
+      <h3>${u.title}</h3>
+      <p class="prospect-source">${u.source}</p>
+      <p style="color:var(--text2);font-size:11px;margin-top:8px;line-height:1.6">${u.description}</p>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// AI HELPER — Call Claude
+// ============================================================
+async function callClaude(system,userMsg,useWebSearch=false){
+  const apiKey=getApiKey();
+  if(!apiKey)throw new Error('No API key configured');
+  
+  const body={
+    model:CONFIG.model,
+    max_tokens:4000,
+    system:system,
+    messages:[{role:'user',content:userMsg}]
+  };
+  
+  if(useWebSearch){
+    body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:5}];
+  }
+  
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify(body)
+  });
+  
+  if(!resp.ok){
+    const errText=await resp.text();
+    throw new Error('API error '+resp.status+': '+errText.slice(0,200));
+  }
+  
+  const data=await resp.json();
+  const textBlocks=(data.content||[]).filter(b=>b.type==='text');
+  return textBlocks.length?textBlocks[textBlocks.length-1].text.trim():'No response';
+}
+
+// ============================================================
+// SCAN NEW RFPs (top bar button)
+// ============================================================
+async function scanNewRfps(){
+  log('Scanning for new RFPs...');
+  // Switch to hunt tab and run
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('[data-tab="hunt"]').classList.add('active');
+  $('panel-hunt').classList.add('active');
+  runHunt();
+}
+
+// ============================================================
+// VERIFY ALL (top bar)
+// ============================================================
+async function verifyAll(){
+  const activeRfps=rfps.filter(r=>r.status==='ACTIVE');
+  log('Verify all: '+activeRfps.length+' active RFPs');
+  for(const r of activeRfps){
+    await verifyRfp(r.id);
+    await new Promise(res=>setTimeout(res,5000));
+  }
+  log('Verify all complete','success');
+}
+
+// ============================================================
+// PDF VIEWER
+// ============================================================
+let pdfjsLoaded=false;
+async function loadPdfJs(){
+  if(pdfjsLoaded)return;
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLoaded=true;
+      resolve();
+    };
+    s.onerror=reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function viewPdf(url,title){
+  const modal=$('pdfModal');
+  modal.classList.add('show');
+  $('pdfModalTitle').textContent=title||'PDF Viewer';
+  $('pdfDownload').href=url;
+  $('pdfPortal').href=url;
+  $('pdfPages').innerHTML='<div style="text-align:center;padding:40px"><span class="spinner"></span> Loading PDF...</div>';
+  
+  try{
+    await loadPdfJs();
+    const proxyUrl='https://corsproxy.io/?'+encodeURIComponent(url);
+    const pdf=await pdfjsLib.getDocument(proxyUrl).promise;
+    $('pdfPages').innerHTML='<p style="color:var(--text3);font-size:10px;margin-bottom:12px">'+pdf.numPages+' pages</p>';
+    
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i);
+      const viewport=page.getViewport({scale:1.5});
+      const canvas=document.createElement('canvas');
+      canvas.width=viewport.width;
+      canvas.height=viewport.height;
+      const ctx=canvas.getContext('2d');
+      await page.render({canvasContext:ctx,viewport}).promise;
+      $('pdfPages').appendChild(canvas);
+    }
+  }catch(e){
+    $('pdfPages').innerHTML=`
+      <div style="text-align:center;padding:40px">
+        <p style="color:var(--red);margin-bottom:16px">Could not load PDF inline: ${e.message}</p>
+        <a href="${url}" target="_blank" class="btn btn-blue">⬇ Download PDF</a>
+        <a href="${url}" target="_blank" class="btn btn-outline" style="margin-left:8px">↗ Open on Portal</a>
+      </div>`;
+  }
+}
+
+function closePdf(){$('pdfModal').classList.remove('show')}
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function saveRfps(){
+  localStorage.setItem('el-rfps',JSON.stringify(rfps));
+}
+</script>
+</body>
+</html>
