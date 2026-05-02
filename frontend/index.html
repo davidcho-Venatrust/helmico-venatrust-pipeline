@@ -23,8 +23,18 @@ input,select,textarea{font-family:var(--font);outline:none}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:var(--text4);border-radius:3px}
 
+/* PASSWORD GATE */
+#gate{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .4s}
+#gate.hide{opacity:0;pointer-events:none}
+#gate .logo{font-size:32px;margin-bottom:16px;color:var(--green);letter-spacing:4px;font-weight:700}
+#gate h1{font-size:20px;color:var(--green);margin-bottom:6px;letter-spacing:2px}
+#gate p{color:var(--text3);font-size:11px;margin-bottom:24px}
+#gate input{background:var(--bg3);border:1px solid var(--border);color:var(--text1);padding:10px 16px;width:300px;border-radius:4px;font-size:13px;text-align:center}
+#gate input:focus{border-color:var(--green)}
+#gate .err{color:var(--red);font-size:11px;margin-top:8px;min-height:16px}
+
 /* USER PICKER */
-#userPick{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .4s}
+#userPick{position:fixed;inset:0;z-index:9998;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .4s}
 #userPick.hide{opacity:0;pointer-events:none}
 #userPick .logo{font-size:32px;margin-bottom:16px;color:var(--green);letter-spacing:4px;font-weight:700}
 #userPick h1{font-size:18px;color:var(--green);margin-bottom:6px;letter-spacing:2px}
@@ -252,8 +262,17 @@ input,select,textarea{font-family:var(--font);outline:none}
 </head>
 <body>
 
+<!-- PASSWORD GATE (placeholder until Cloudflare Access is wired up) -->
+<div id="gate">
+  <div class="logo">VENATRUST</div>
+  <h1>ELECTION SECURITY INTELLIGENCE</h1>
+  <p>RFP Live Tracker — Authorized Access Only</p>
+  <input type="password" id="gatePwd" placeholder="Enter access code" autofocus>
+  <div class="err" id="gateErr"></div>
+</div>
+
 <!-- USER PICKER (first-load identity prompt) -->
-<div id="userPick">
+<div id="userPick" style="display:none">
   <div class="logo">VENATRUST</div>
   <h1>ELECTION SECURITY INTELLIGENCE</h1>
   <p>Pick your identity to begin</p>
@@ -409,6 +428,10 @@ const BACKEND_URL = 'http://localhost:4000';
 // In production, the bearer token should be injected by the deploy environment.
 // For local dev against the mock server, any non-empty value works.
 const BEARER_TOKEN = 'dev-token';
+// Shared password gate — placeholder until Cloudflare Access replaces it at deploy time.
+// Note: this is in client JS and trivially bypassable by anyone viewing source. It is
+// "deterrence, not security" — keep server-side auth (BEARER_TOKEN + n8n) as the real fence.
+const GATE_PASSWORD = 'MarkcooperRoxxx';
 
 // ============================================================
 // STATE
@@ -1215,6 +1238,34 @@ async function viewPdf(url, title){
 function closePdf(){ $('pdfModal').classList.remove('show') }
 
 // ============================================================
+// PASSWORD GATE
+// ============================================================
+function passGate(){
+  $('gate').classList.add('hide');
+  setTimeout(()=>{ $('gate').style.display = 'none'; }, 400);
+  $('userPick').style.display = 'flex';
+  sessionStorage.setItem('vt-gated', '1');
+  bootApp();
+}
+
+$('gatePwd').addEventListener('keydown', function(e){
+  if(e.key !== 'Enter') return;
+  if(this.value === GATE_PASSWORD){
+    $('gateErr').textContent = '';
+    passGate();
+  } else {
+    $('gateErr').textContent = 'Invalid access code';
+    this.value = '';
+  }
+});
+
+if(sessionStorage.getItem('vt-gated') === '1'){
+  $('gate').style.display = 'none';
+  $('userPick').style.display = 'flex';
+  bootApp();
+}
+
+// ============================================================
 // BOOT
 // ============================================================
 $('userPickBtn').addEventListener('click', ()=>{
@@ -1226,7 +1277,7 @@ $('userPickBtn').addEventListener('click', ()=>{
   initApp();
 });
 
-(async function boot(){
+async function bootApp(){
   await bootUserPicker();
   // If a stored user is already valid, skip the picker
   const stored = localStorage.getItem('vt-user');
@@ -1234,7 +1285,7 @@ $('userPickBtn').addEventListener('click', ()=>{
     const opt = $('userPickSelect').querySelector(`option[value="${stored}"]`);
     if(opt){ currentUser = stored; initApp(); }
   }
-})();
+}
 </script>
 </body>
 </html>
